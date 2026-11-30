@@ -37,6 +37,8 @@ interface filter__composer_formatting__Data {
     name: string,
     className: string,
     title: string,
+    // composer-default v11: per-composer-type visibility, merged with defaults
+    visibility?: { [type: string]: boolean },
   }[]
 }
 export type filter__composer_formatting = FilterHook<filter__composer_formatting__Data>;

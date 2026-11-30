@@ -1,6 +1,7 @@
 import "source-map-support/register";
 
 import init from "./init";
+import { getSetting } from "./settings";
 import { parsePost, parseRaw, postSummary, topicTeaser } from "./parseFilters";
 import { postSave } from "./postSave";
 import { privilegesInit } from "./privileges";
@@ -40,10 +41,14 @@ const adminMenu: filter__admin_header_build = async (header) => {
 };
 
 const composerFormatting: filter__composer_formatting = async (data) => {
+  // Category privileges are checked client-side per composer (canPostEvent);
+  // here we only hide the button on replies when events are main-post-only.
+  const mainPostOnly = await getSetting("mainPostOnly");
   data.options.push({
     name: "plugin-calendar-event",
     className: "fa fa-calendar-o plugin-calendar-composer-edit-event",
     title: "[[calendar:edit_event]]",
+    visibility: { reply: !mainPostOnly },
   });
   return data;
 };
