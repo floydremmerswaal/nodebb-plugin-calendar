@@ -1,6 +1,7 @@
 {
   "include": [
     "*.ts",
+    "upgrades/*.ts",
     "../global.d.ts"
   ],
   "compilerOptions": {

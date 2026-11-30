@@ -4,10 +4,11 @@ import { getEvent, escapeEvent } from "./event";
 import { canViewPost } from "./privileges";
 import eventTemplate from "./templates";
 import { getUserResponse } from "./responses";
-import { getSetting, getSettings, setSettings } from "./settings";
+import { getSetting } from "./settings";
 
 const { filterCids } = (require.main as NodeJS.Module).require("./src/privileges").categories;
 const { getAllCategoryFields } = (require.main as NodeJS.Module).require("./src/categories");
+const routeHelpers = (require.main as NodeJS.Module).require("./src/routes/helpers");
 
 /* eslint-disable */
 function shadeColor2(color: string, percent: number) {
@@ -33,30 +34,12 @@ function shadeColor2(color: string, percent: number) {
 
 // eslint-disable-next-line
 const controllers = (router: Router, middleware: any): void => {
-  const renderAdmin: RequestHandler = (req, res, next) => {
-    getSettings()
-      .then((settings) => {
-        res.render("admin/plugins/calendar", {
-          settings,
-        });
-      })
-      .catch(next);
+  // Settings are loaded/saved client-side through core's `settings` module
+  // (hash settings:calendar), so the page only needs a title for the header partial.
+  const renderAdmin: RequestHandler = (req, res) => {
+    res.render("admin/plugins/calendar", { title: "Calendar" });
   };
-  router.get(
-    "/admin/plugins/calendar",
-    middleware.admin.buildHeader,
-    renderAdmin
-  );
-  router.get("/api/admin/plugins/calendar", renderAdmin);
-
-  router.get("/api/admin/plugins/calendar/save", (req, res, next) => {
-    Promise.resolve()
-      .then(() => setSettings(JSON.parse(req.query.settings as string)))
-      .then(() => {
-        res.sendStatus(200);
-      })
-      .catch(next);
-  });
+  routeHelpers.setupAdminPageRoute(router, "/admin/plugins/calendar", renderAdmin);
 
   const renderPage = async ({ uid, params }: Request) => {
     const [cats, calendarViews] = await Promise.all([

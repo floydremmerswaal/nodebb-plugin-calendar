@@ -17,5 +17,10 @@
   "admin_placeholder": "Group that is admins",
   "category_label": "The category where event posts will be created, and the comments of those events will be",
   "category_placeholder": "Enter a category number",
-  "use_whoisin_label": "Use the whoisin plugin instead of the built in response system?"
+  "use_whoisin_label": "Use the whoisin plugin instead of the built in response system?",
+  "settings": "Calendar settings",
+  "checking_interval": "Interval on which to check for upcoming events (used for reminders) [seconds]",
+  "main_post_only": "Only allow events in the main post of a topic",
+  "respond_if_can_reply": "Link the permission to respond to an event to the reply permission, instead of (by default) the view permission",
+  "calendar_views": "Available views on the calendar page (comma-separated; the first is the default)"
 }

@@ -1,16 +1,11 @@
-/* global $, app, define */
-/* eslint no-var: 0, prefer-arrow-callback: 0, func-names: 0 */
+'use strict';
 
-define('admin/plugins/calendar', ['alerts'], function (alerts) {
-  $('#save').on('click', function () {
-    var settings = {
-      checkingInterval: parseInt($('#checkingInterval').val(), 10),
-      mainPostOnly: !!$('#mainPostOnly')[0].checked,
-      respondIfCanReply: !!$('#respondIfCanReply')[0].checked,
-      calendarViews: $('#calendarViews').val(),
-    };
-    $.get('/api/admin/plugins/calendar/save', { settings: JSON.stringify(settings) }, function () {
-      alerts.success();
-    });
-  });
-});
+// Page module admin/plugins/calendar (registered under "modules" in plugin.json);
+// ajaxify calls init() whenever the page is opened.
+import { load, save } from 'settings';
+
+export function init() {
+	const form = $('.plugin-calendar-settings');
+	load('calendar', form);
+	$('#save').on('click', () => save('calendar', form));
+}

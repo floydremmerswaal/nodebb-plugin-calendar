@@ -81,5 +81,8 @@
     "public/scss/event.scss",
     "public/scss/calendar.scss"
   ],
-  "settingsRoute": "/admin/plugins/calendar"
+  "settingsRoute": "/admin/plugins/calendar",
+  "upgrades": [
+    "build/lib/upgrades/settings_to_meta.js"
+  ]
 }
