@@ -1,27 +1,38 @@
-import { EventObjectInput } from 'fullcalendar';
-import { decodeHTMLEntities as decode } from 'utils';
-import { EventWithDeleted } from '../lib/event';
+import type { EventInput } from '@fullcalendar/core';
+import type { EventWithDeleted } from '../lib/event';
 
-export interface EventFC extends EventObjectInput {
-  start: number,
-  className: string[],
+// Event names arrive HTML-escaped (twice in some legacy data); FullCalendar
+// renders titles as text, so decode them here.
+const decoder = document.createElement('textarea');
+export const decode = (encoded: string): string => {
+  decoder.innerHTML = encoded;
+  return decoder.value;
+};
+
+export interface CalendarEventProps {
   original: EventWithDeleted,
 }
 
-const mapper = (event: EventWithDeleted): EventFC => ({
-  id: event.pid,
+const mapper = (uid: number) => (event: EventWithDeleted): EventInput => ({
+  // repeating events share a pid, so the occurrence day is part of the id
+  id: event.day ? `${event.pid}-${event.day}` : String(event.pid),
+  groupId: String(event.pid),
   title: decode(decode(event.name)),
   allDay: event.allday,
   start: event.startDate,
+  // FullCalendar's end is exclusive
   end: event.endDate + 1,
-  className: [
+  classNames: [
     `plugin-calendar-cal-event-category-${event.cid}`,
-    `plugin-calendar-cal-event-response-${(event.responses && event.responses[app.user.uid]) || 'no'}`,
+    `plugin-calendar-cal-event-response-${(event.responses && event.responses[uid]) || 'no'}`,
     event.topicDeleted ? 'plugin-calendar-cal-event-topic-deleted' : '',
-  ],
-  original: event,
+  ].filter(Boolean),
+  extendedProps: { original: event } as CalendarEventProps,
 });
 
-const convertToFC = (events: EventWithDeleted[]): EventFC[] => events.map(mapper);
+const convertToFC = (
+  events: EventWithDeleted[],
+  uid: number
+): EventInput[] => events.map(mapper(uid));
 
 export default convertToFC;
