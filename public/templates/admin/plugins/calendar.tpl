@@ -32,6 +32,21 @@
 						</p>
 					</div>
 				</div>
+
+				<div class="mb-4">
+					<h5 class="fw-bold tracking-tight settings-header">{{tx("calendar_admin:date_in_title_header")}}</h5>
+
+					<div class="form-check form-switch mb-1">
+						<input type="checkbox" class="form-check-input" id="dateInTitle" name="dateInTitle">
+						<label class="form-check-label" for="dateInTitle">{{tx("calendar_admin:date_in_title")}}</label>
+					</div>
+					<p class="form-text mb-3">{{tx("calendar_admin:date_in_title_help")}}</p>
+
+					<div class="mb-3">
+						<label class="form-label" for="dateInTitleTimeZone">{{tx("calendar_admin:date_in_title_timezone")}}</label>
+						<input type="text" class="form-control" id="dateInTitleTimeZone" name="dateInTitleTimeZone" placeholder="Europe/Amsterdam">
+					</div>
+				</div>
 			</form>
 		</div>
 

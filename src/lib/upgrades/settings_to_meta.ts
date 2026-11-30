@@ -33,3 +33,6 @@ module.exports = {
     }
   },
 };
+
+// module scope for tsc (this file is loaded via module.exports)
+export {};

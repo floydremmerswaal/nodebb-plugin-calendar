@@ -5,6 +5,7 @@ import { getSetting } from "./settings";
 import { parsePost, parseRaw, postSummary, topicTeaser } from "./parseFilters";
 import { postSave } from "./postSave";
 import { privilegesInit } from "./privileges";
+import { topicCreate, topicEdit } from "./dateInTitle";
 import { deleteEvent, restoreEvent, purgeEvent } from "./event";
 import "./sockets";
 import { initialize as initTranslatorModule } from "./translatorModule";
@@ -87,6 +88,8 @@ export {
   postSave as postCreate,
   postSave as postEdit,
   privilegesInit,
+  topicCreate,
+  topicEdit,
   composerFormatting,
   sanitizeConfig,
   postDelete,

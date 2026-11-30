@@ -9,6 +9,10 @@ export interface Settings {
   mainPostOnly: boolean;
   // views available in fullcalendar view
   calendarViews: string;
+  // append "(Weekdag d-m-jjjj @ locatie)" to titles of topics with an event
+  dateInTitle: boolean;
+  // IANA time zone used for that date
+  dateInTitleTimeZone: string;
 }
 
 // Stored via core's settings module (hash `settings:calendar`), which the ACP page
@@ -19,12 +23,26 @@ export const settingsKey = "calendar";
 
 const bool = (x: unknown) => x === true || x === "true" || x === "on";
 
+const validTimeZone = (x: unknown): string | null => {
+  if (typeof x !== "string" || !x.trim()) {
+    return null;
+  }
+  try {
+    new Intl.DateTimeFormat("en-US", { timeZone: x.trim() });
+    return x.trim();
+  } catch (e) {
+    return null;
+  }
+};
+
 const convert = {
   checkingInterval: (x: unknown) => parseInt(String(x), 10) || 60, // default 1 min
   respondIfCanReply: bool, // default false
   mainPostOnly: bool, // default false
   calendarViews: (x: unknown) =>
     (typeof x === "string" && x.trim()) || "dayGridMonth,timeGridWeek,timeGridDay",
+  dateInTitle: bool, // default false
+  dateInTitleTimeZone: (x: unknown) => validTimeZone(x) || "Europe/Amsterdam",
 };
 
 const getSettings = async (): Promise<Settings> => {
@@ -34,6 +52,8 @@ const getSettings = async (): Promise<Settings> => {
     respondIfCanReply: convert.respondIfCanReply(raw.respondIfCanReply),
     mainPostOnly: convert.mainPostOnly(raw.mainPostOnly),
     calendarViews: convert.calendarViews(raw.calendarViews),
+    dateInTitle: convert.dateInTitle(raw.dateInTitle),
+    dateInTitleTimeZone: convert.dateInTitleTimeZone(raw.dateInTitleTimeZone),
   };
 };
 

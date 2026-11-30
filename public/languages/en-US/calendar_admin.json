@@ -22,5 +22,9 @@
   "checking_interval": "Interval on which to check for upcoming events (used for reminders) [seconds]",
   "main_post_only": "Only allow events in the main post of a topic",
   "respond_if_can_reply": "Link the permission to respond to an event to the reply permission, instead of (by default) the view permission",
-  "calendar_views": "Available views on the calendar page (comma-separated; the first is the default)"
+  "calendar_views": "Available views on the calendar page (comma-separated; the first is the default)",
+  "date_in_title": "Add the event date and location to the topic title, e.g. \"Borrel (Vrijdag 4-12-2026 @ Sociëteit)\"",
+  "date_in_title_help": "Applied when a topic is created and when its first post is edited. Replaces the separate nodebb-plugin-dateintitle; disable that plugin.",
+  "date_in_title_timezone": "Time zone for that date (IANA name)",
+  "date_in_title_header": "Date in title"
 }
