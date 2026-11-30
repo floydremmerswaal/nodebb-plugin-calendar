@@ -13,7 +13,13 @@ import { getResponsesCount } from './responses';
 const eventRX = new RegExp(tagTemplate('event', '[\\s\\S]*'));
 const invalidRX = new RegExp(`(${tagTemplate('event-invalid', '[\\s\\S]*')})`);
 
+const { escape: escapeTokens } = (require.main as NodeJS.Module).require('./src/translator');
+
 const reescape = (str: string) => validator.escape(validator.unescape(str));
+
+// The rendered card is run through the client-side translator, so `[[...]]` typed by
+// users into event fields must not survive as translation tokens.
+const safe = (str: string) => escapeTokens(str || '');
 
 const parseContent = async (content: string, pid?: number) => {
   const input = content.replace(
@@ -24,7 +30,9 @@ const parseContent = async (content: string, pid?: number) => {
   if (!event) {
     return input.replace(invalidRX, '<div class="hide">$1</div>');
   }
-  event.name = reescape(event.name);
+  event.name = safe(reescape(event.name));
+  event.location = safe(event.location);
+  event.description = safe(event.description);
   if (pid) {
     event.responsesCount = await getResponsesCount(pid);
   }
@@ -37,9 +45,23 @@ const parseContent = async (content: string, pid?: number) => {
 
 const parseRaw: filter__parse_raw = async content => parseContent(content);
 
+// Interactive card only for normal HTML rendering. Teasers (plaintext) and federated
+// copies (activitypub.*, markdown) get a short summary without tokens or buttons.
+const summaryContent = (content: string) => content.replace(
+  eventRX,
+  () => {
+    const event = parse(content);
+    return event ? `<p>📅 ${safe(reescape(event.name))}</p>` : '';
+  }
+).replace(invalidRX, '');
+
 const parsePost: filter__parse_post = async (data) => {
-  const { postData } = data;
-  postData.content = await parseContent(postData.content, postData.pid);
+  const { postData, type } = data;
+  if (!type || type === 'default') {
+    postData.content = await parseContent(postData.content, postData.pid);
+  } else {
+    postData.content = summaryContent(postData.content);
+  }
 
   return data;
 };

@@ -21,6 +21,7 @@ const {
 const { send: sendEmail } = (require.main as NodeJS.Module).require("./src/emailer");
 const nconf = (require.main as NodeJS.Module).require("nconf");
 const winston = (require.main as NodeJS.Module).require("winston");
+const translator = (require.main as NodeJS.Module).require("./src/translator");
 
 const emailNotification = async ({
   uid,
@@ -47,14 +48,19 @@ const emailNotification = async ({
       [uid]: response,
     };
 
-    const content = await eventTemplate({ event: parsed, uid, isEmail: true });
+    // The card contains [[calendar:...]]/[[moment:...]] tokens and v4's emailer only
+    // renders (no translation), so translate it here in the recipient's language.
+    const lang = userSettings.userLang || meta.config.defaultLang || "en-GB";
+    const content = await translator.translate(
+      await eventTemplate({ event: parsed, uid, isEmail: true }),
+      lang
+    );
 
     /* eslint-disable camelcase */
     await sendEmail("notif_plugin_calendar_event_reminder", uid, {
       pid: event.pid,
-      subject:
-        `[${meta.config.title || "NodeBB"}] ` +
-        `[[calendar:event_starting, ${message}, ${event.name}]]`,
+      // core prefixes the subject with [site title] itself
+      subject: `[[calendar:event_starting, ${message}, ${translator.escape(event.name)}]]`,
       content: content.replace(/"\/\//g, '"https://'),
       site_title: meta.config.title || "NodeBB",
       username: userData.username,
@@ -121,7 +127,14 @@ const notify = async ({
   );
 };
 
+let daemonStarted = false;
 const initNotifierDaemon = async (): Promise<void> => {
+  // static:app.load is fired again when routes are reloaded; only start once
+  if (daemonStarted) {
+    return;
+  }
+  daemonStarted = true;
+
   // sec between checking for reminders
   // pulled from settings
   let checkingInterval = await getSetting("checkingInterval");

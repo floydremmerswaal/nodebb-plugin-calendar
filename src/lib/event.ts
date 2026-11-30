@@ -73,6 +73,7 @@ interface JsonEvent {
 }
 
 const reescape = (str: string) => validator.escape(validator.unescape(str));
+const { escape: escapeTokens } = (require.main as NodeJS.Module).require("./src/translator");
 
 const saveEvent = async (event: Event): Promise<void> => {
   const objectKey = `${listKey}:pid:${event.pid}`;
@@ -248,11 +249,12 @@ const escapeEvent = async <T extends Event>(event: T): Promise<T> => {
     hooks.fire("filter:parse.raw", event.description || ""),
   ]);
 
+  // see parseFilters.ts: keep user input from acting as translation tokens
   return {
     ...event,
-    name: reescape(event.name),
-    location,
-    description,
+    name: escapeTokens(reescape(event.name)),
+    location: escapeTokens(location),
+    description: escapeTokens(description),
   };
 };
 

@@ -23,10 +23,10 @@ initTranslatorModule(Translator);
 const addNavigation: filter__navigation_available = async (navs) => {
   navs.push({
     route: "/calendar",
-    title: "\\[\\[calendar:calendar\\]\\]",
+    title: "[[calendar:calendar]]",
     iconClass: "fa-calendar",
-    textClass: "visible-xs-inline",
-    text: "\\[\\[calendar:calendar\\]\\]",
+    textClass: "d-lg-none",
+    text: "[[calendar:calendar]]",
   });
   return navs;
 };

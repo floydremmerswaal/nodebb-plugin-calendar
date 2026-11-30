@@ -65,7 +65,9 @@ interface filter__parse_post_Data {
   postData: {
     content: string,
     pid: number,
-  }
+  },
+  // NodeBB 3+: 'default' | 'plaintext' | 'markdown' | 'activitypub.note' | 'activitypub.article'
+  type?: string,
 }
 export type filter__parse_post = FilterHook<filter__parse_post_Data>;
 
