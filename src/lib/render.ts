@@ -1,13 +1,10 @@
-import { promisify } from "util";
+const webserver = (require.main as NodeJS.Module).require('./src/webserver');
 
-const authentication = (require.main as NodeJS.Module).require("./src/routes/authentication");
-
-const render = promisify(
-  (
-    name: string,
-    data: unknown,
-    cb: (err: Error | null, rendered: string) => void
-  ) => authentication.app.render(name, data, cb)
-);
+// app.renderAsync looks up the current user's language via AsyncLocalStorage unless
+// the data already has an own `_i18n` key. The event partial keeps `[[...]]` tokens
+// (parsed posts are cached across languages and translated client-side), and the
+// reminder daemon has no request context, so we always skip that lookup.
+const render = (name: string, data: Record<string, unknown>): Promise<string> =>
+  webserver.app.renderAsync(name, { _i18n: undefined, ...data });
 
 export default render;

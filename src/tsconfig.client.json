@@ -1,0 +1,26 @@
+{
+  // Client code is compiled to plain ES modules; NodeBB's own webpack bundles it
+  // (plugin.json "scripts" / "modules"). Bare imports such as 'translator',
+  // 'benchpress' or '@fullcalendar/core' are resolved by that webpack build.
+  "include": [
+    "client/*.ts",
+    "calendar/*.ts",
+    "public.d.ts",
+    "global.d.ts"
+  ],
+  "compilerOptions": {
+    "rootDir": ".",
+    "outDir": "../build/public",
+    "lib": ["es2020", "dom", "dom.iterable"],
+    "target": "es2019",
+    "module": "es2020",
+    "moduleResolution": "node",
+    "esModuleInterop": true,
+    "strict": true,
+    "sourceMap": false,
+    "types": ["jquery", "bootstrap", "node"]
+  },
+  "typeAcquisition": {
+    "enable": false
+  }
+}

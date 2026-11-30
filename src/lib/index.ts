@@ -3,11 +3,7 @@ import "source-map-support/register";
 import init from "./init";
 import { parsePost, parseRaw, postSummary, topicTeaser } from "./parseFilters";
 import { postSave } from "./postSave";
-import {
-  privilegesList,
-  privilegesGroupsList,
-  privilegesListHuman,
-} from "./privileges";
+import { privilegesInit } from "./privileges";
 import { deleteEvent, restoreEvent, purgeEvent } from "./event";
 import "./sockets";
 import { initialize as initTranslatorModule } from "./translatorModule";
@@ -85,9 +81,7 @@ export {
   topicTeaser,
   postSave as postCreate,
   postSave as postEdit,
-  privilegesList,
-  privilegesGroupsList,
-  privilegesListHuman,
+  privilegesInit,
   composerFormatting,
   sanitizeConfig,
   postDelete,

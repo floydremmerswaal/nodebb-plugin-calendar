@@ -8,7 +8,6 @@
   "now": "now",
   "go_to_post": "Go to post",
   "select_day": "Select day for responses",
-
   "event_name": "Event name",
   "all_day": "All day",
   "dates": "Dates",
@@ -24,7 +23,6 @@
   "reminders": "Reminders",
   "add_reminder": "Add a reminder",
   "mandatory": "Mandatory",
-
   "repetition_custom": "Custom...",
   "repeat_weekly": "Repeat Weekly",
   "repeat_forever": "Forever",
@@ -37,24 +35,21 @@
   "every_year": "Every year",
   "repeats_weekly_on_until": "Repeats weekly until %1 on",
   "repeats_weekly_on_forever": "Repeats weekly forever on",
-
   "today": "today",
   "only_yes": "Show only \"Yes\"",
   "only_yes_long": "Show only events where you responded affirmatively",
-
   "event_starting_soon": "The following event is starting soon",
-
   "responses_title": "Responses",
   "response_no": "No",
   "response_maybe": "Maybe",
   "response_yes": "Yes",
   "no_x_responses": "No <b>%1</b> responses yet",
   "you_responded": "You responded with <b>%1</b>",
-
   "confirm_delete_event": "Are you sure you want to delete the event in this post? This action cannot be undone.",
   "event_deleted": "The event %1 has been deleted",
-
   "name_too_short": "Event name must be more than five characters long",
   "invalid_date": "Selected dates are invalid",
-  "invalid_location": "Location can only be one line"
+  "invalid_location": "Location can only be one line",
+  "privilege_post_event": "Post events",
+  "privilege_post_mandatory": "Post mandatory events"
 }

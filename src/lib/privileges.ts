@@ -1,9 +1,4 @@
 import { Event } from "./event";
-import {
-  filter__privileges_groups_list,
-  filter__privileges_list,
-  filter__privileges_list_human,
-} from "./hooks";
 import { getSetting } from "./settings";
 
 const privileges = (require.main as NodeJS.Module).require("./src/privileges");
@@ -49,28 +44,30 @@ const filterByPid = <T extends Event>(events: T[], uid: number): Promise<T[]> =>
     return events.filter((e) => filteredSet.has(e.pid));
   });
 
-const privilegesList: filter__privileges_list = async (list) => [
-  ...list,
-  ...Object.values(privilegeNames),
-];
-const privilegesGroupsList: filter__privileges_groups_list = async (list) => [
-  ...list,
-  ...Object.values(privilegeNames).map((name) => `groups:${name}`),
-];
-const privilegesListHuman: filter__privileges_list_human = async (list) => [
-  ...list,
-  { name: "Post events" },
-  { name: "Post mandatory events" },
-];
+// NodeBB 3+ no longer fires filter:privileges.list & co. Category privileges are
+// registered on this map instead; the `groups:` variants are derived automatically.
+// The names are unchanged, so grants stored by the 2.x plugin keep working.
+const privilegesInit = async ({
+  privileges: privilegeMap,
+}: {
+  privileges: Map<string, { label: string; type?: string }>;
+}): Promise<void> => {
+  privilegeMap.set(privilegeNames.canPost, {
+    label: "[[calendar:privilege_post_event]]",
+    type: "posting",
+  });
+  privilegeMap.set(privilegeNames.canMandatoryPost, {
+    label: "[[calendar:privilege_post_mandatory]]",
+    type: "posting",
+  });
+};
 
 export {
   canViewPost,
   canPostEvent,
   canPostMandatoryEvent,
   filterUidsByPid,
-  privilegesList,
-  privilegesGroupsList,
-  privilegesListHuman,
+  privilegesInit,
   filterByPid,
   canRespond,
   privilegeNames,

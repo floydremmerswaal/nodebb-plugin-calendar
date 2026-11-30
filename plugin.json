@@ -1,39 +1,85 @@
 {
   "library": ".",
-  "staticDirs": {
-    "bundles": "build/bundles/"
-  },
   "hooks": [
-    { "hook": "static:app.load", "method": "init" },
-    { "hook": "filter:navigation.available", "method": "addNavigation" },
-    { "hook": "filter:admin.header.build", "method": "adminMenu" },
-    { "hook": "filter:parse.post", "method": "parsePost", "priority": 6 },
-    { "hook": "filter:parse.raw", "method": "parseRaw", "priority": 6 },
-    { "hook": "filter:post.create", "method": "postCreate" },
-    { "hook": "filter:post.edit", "method": "postEdit" },
-    { "hook": "filter:privileges.list", "method": "privilegesList" },
-    { "hook": "filter:privileges.groups.list", "method": "privilegesGroupsList" },
-    { "hook": "filter:privileges.list_human", "method": "privilegesListHuman" },
-    { "hook": "filter:privileges.groups.list_human", "method": "privilegesListHuman" },
-    { "hook": "filter:composer.formatting", "method": "composerFormatting", "priority": 6 },
-    { "hook": "action:post.delete", "method": "postDelete" },
-    { "hook": "action:post.restore", "method": "postRestore" },
-    { "hook": "action:posts.purge", "method": "postsPurge" },
-    { "hook": "filter:post.getPostSummaryByPids", "method": "postSummary" },
-    { "hook": "filter:teasers.get", "method": "topicTeaser" },
-    { "hook": "filter:sanitize.config", "method": "sanitizeConfig" }
+    {
+      "hook": "static:app.load",
+      "method": "init"
+    },
+    {
+      "hook": "filter:navigation.available",
+      "method": "addNavigation"
+    },
+    {
+      "hook": "filter:admin.header.build",
+      "method": "adminMenu"
+    },
+    {
+      "hook": "filter:parse.post",
+      "method": "parsePost",
+      "priority": 6
+    },
+    {
+      "hook": "filter:parse.raw",
+      "method": "parseRaw",
+      "priority": 6
+    },
+    {
+      "hook": "filter:post.create",
+      "method": "postCreate"
+    },
+    {
+      "hook": "filter:post.edit",
+      "method": "postEdit"
+    },
+    {
+      "hook": "static:privileges.categories.init",
+      "method": "privilegesInit"
+    },
+    {
+      "hook": "filter:composer.formatting",
+      "method": "composerFormatting",
+      "priority": 6
+    },
+    {
+      "hook": "action:post.delete",
+      "method": "postDelete"
+    },
+    {
+      "hook": "action:post.restore",
+      "method": "postRestore"
+    },
+    {
+      "hook": "action:posts.purge",
+      "method": "postsPurge"
+    },
+    {
+      "hook": "filter:post.getPostSummaryByPids",
+      "method": "postSummary"
+    },
+    {
+      "hook": "filter:teasers.get",
+      "method": "topicTeaser"
+    },
+    {
+      "hook": "filter:sanitize.config",
+      "method": "sanitizeConfig"
+    }
   ],
   "templates": "public/templates",
   "languages": "public/languages",
   "defaultLang": "en-US",
-  "less": [
-    "public/event.less",
-    "public/calendar.less"
-  ],
   "scripts": [
-    "build/bundles/client.js"
+    "public/boot.js"
   ],
   "modules": {
+    "../client/calendar.js": "build/public/calendar/page.js",
+    "calendar/event.js": "build/public/client/event.js",
+    "calendar/composer.js": "build/public/client/composer.js",
     "../admin/plugins/calendar.js": "public/admin.js"
-  }
+  },
+  "scss": [
+    "public/scss/event.scss",
+    "public/scss/calendar.scss"
+  ],
+  "settingsRoute": "/admin/plugins/calendar"
 }

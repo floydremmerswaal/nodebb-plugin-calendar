@@ -4,12 +4,12 @@
   "description": "Calendar and events for NodeBB",
   "main": "build/lib",
   "scripts": {
-    "check": "eslint ./src && tsc -p src/lib --noEmit && tsc -p src/client --noEmit && tsc -p src/calendar --noEmit",
+    "check": "eslint ./src && tsc -p src/lib --noEmit && tsc -p src/tsconfig.client.json --noEmit",
     "test": "npm run check",
-    "compile": "tsc -p src/lib",
-    "build-dev": "npm run compile && webpack --progress --mode=development",
-    "build": "npm run compile && webpack --progress --mode=production",
-    "prepublishOnly": "rm -r ./build && npm run build && npm test"
+    "build:server": "tsc -p src/lib",
+    "build:client": "tsc -p src/tsconfig.client.json",
+    "build": "npm run build:server && npm run build:client",
+    "prepublishOnly": "rm -rf ./build && npm run build && npm test"
   },
   "repository": {
     "type": "git",
@@ -30,33 +30,26 @@
   "homepage": "https://github.com/pitaj/nodebb-plugin-calendar#readme",
   "devDependencies": {
     "@types/bootstrap": "^5.2.10",
-    "@types/eonasdan-bootstrap-datetimepicker": "^4.17.29",
     "@types/express": "^4.17.16",
+    "@types/jquery": "^3.5.34",
     "@types/nconf": "^0.10.3",
     "@types/node": "^18.11.18",
     "@types/validator": "^13.7.11",
     "@typescript-eslint/eslint-plugin": "^5.49.0",
     "@typescript-eslint/parser": "^5.49.0",
-    "del": "^6.1.1",
     "eslint": "^8.32.0",
     "eslint-config-airbnb-base": "^15.0.0",
     "eslint-plugin-import": "^2.27.5",
-    "terser-webpack-plugin": "^5.3.6",
-    "ts-loader": "^9.4.2",
-    "typescript": "^4.9.4",
-    "webpack": "^5.75.0",
-    "webpack-cli": "^5.0.1"
+    "typescript": "^4.9.4"
   },
   "dependencies": {
-    "eonasdan-bootstrap-datetimepicker": "^4.17.49",
-    "fullcalendar": "^3.10.5",
+    "@fullcalendar/core": "^6.1.20",
+    "@fullcalendar/daygrid": "^6.1.20",
+    "@fullcalendar/list": "^6.1.20",
+    "@fullcalendar/timegrid": "^6.1.20",
     "moment": "^2.29.4",
     "source-map-support": "^0.5.21",
     "validator": "^13.7.0"
-  },
-  "overrides": {
-    "moment-timezone": "^0.5.35",
-    "bootstrap": "^3.4.2"
   },
   "nbbpm": {
     "compatibility": "^4.0.0"
