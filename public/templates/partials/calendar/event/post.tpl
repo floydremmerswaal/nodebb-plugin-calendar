@@ -1,7 +1,7 @@
-<span class="hidden">plugin-calendar-event-wrapper:start |||{event.name}|||</span>
+<span class="hidden">plugin-calendar-event-wrapper:start |||{{event.name}}|||</span>
 <div class="plugin-calendar-event card border-success mb-3" data-translated="false">
   <div class="plugin-calendar-event-name card-header text-bg-success fw-semibold">
-    {event.name}
+    {{event.name}}
   </div>
   <div class="card-body d-flex flex-column gap-2">
     <div class="plugin-calendar-event-date d-flex gap-2">
@@ -14,13 +14,13 @@
     {{{ if event.location }}}
     <div class="plugin-calendar-event-location d-flex gap-2">
       <i class="fa fa-fw fa-location-arrow mt-1" aria-hidden="true"></i>
-      <span>{event.location}</span>
+      <span>{{event.location}}</span>
     </div>
     {{{ end }}}
     {{{ if event.description }}}
     <div class="plugin-calendar-event-description d-flex gap-2">
       <i class="fa fa-fw fa-info-circle mt-1" aria-hidden="true"></i>
-      <div class="flex-grow-1 text-break">{event.description}</div>
+      <div class="flex-grow-1 text-break">{{event.description}}</div>
     </div>
     {{{ end }}}
     {{{ if reminders.length }}}
