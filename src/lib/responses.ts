@@ -105,6 +105,7 @@ const getAll = async (
     "userslug",
     "picture",
     "username",
+    "displayname", // v4 buildAvatar uses it for the title
     "icon:bgColor",
     "icon:text",
   ];
