@@ -1,38 +1,24 @@
-<button type="button" class="btn btn-default" id="plugin-calendar-cal-only-yes" title="[[calendar:only_yes_long]]">[[calendar:only_yes]]</button>
-<div id="calendar"></div>
+<div class="plugin-calendar-cal d-flex flex-column gap-3">
+  <h1 class="visually-hidden">{{tx("calendar:calendar")}}</h1>
+  <div id="calendar"></div>
+</div>
 
 <style type="text/css" class="plugin-calendar-cal-styles">{{calendarEventsStyle}}</style>
 
-<div class="modal fade {{{ if eventData }}}in{{{ end }}}" id="plugin-calendar-cal-event-display" tabindex="-1"
-role="dialog" aria-labelledby="plugin-calendar-cal-event-display-title">
-  <div class="modal-dialog" role="document">
+<div class="modal fade" id="plugin-calendar-cal-event-display" tabindex="-1" aria-labelledby="plugin-calendar-cal-event-display-title" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable">
     <div class="modal-content">
       <div class="modal-header">
-        <button type="button" class="close dismiss" data-dismiss="modal"
-        aria-label="[[global:buttons.close]]">
-          <i aria-hidden="true" class="fa fa-times"></i>
-        </button>
-        <h4 class="modal-title" id="plugin-calendar-cal-event-display-title">
-          [[calendar:event_title]]
-        </h4>
+        <h5 class="modal-title" id="plugin-calendar-cal-event-display-title">{{tx("calendar:event_title")}}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{tx("global:buttons.close")}}"></button>
       </div>
-      <div class="modal-body topic" data-pid="{eventData.pid}">
-        <div class="posts">
-          {{eventHTML}}
-        </div>
+      <div class="modal-body p-0" data-pid="{eventData.pid}">
+        <div class="posts plugin-calendar-cal-event-content">{{eventHTML}}</div>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-default dismiss" data-dismiss="modal">
-          [[global:buttons.close]]
-        </button>
-        <a type="button" href="{relative_path}/post/{eventData.pid}" itemprop="url" class="btn btn-primary" data-dismiss="modal">
-          [[calendar:go_to_post]]
-        </a>
+        <button type="button" class="btn btn-light" data-bs-dismiss="modal">{{tx("global:buttons.close")}}</button>
+        <a href="{relative_path}/post/{eventData.pid}" class="btn btn-primary plugin-calendar-cal-go-to-post">{{tx("calendar:go_to_post")}}</a>
       </div>
     </div>
   </div>
 </div>
-
-<script>
-  window.calendarEventData = {{eventJSON}};
-</script>
