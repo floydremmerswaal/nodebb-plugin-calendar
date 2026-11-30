@@ -8,8 +8,8 @@ const {
   getSetsMembers,
   isSetMember,
   setsCount,
-} = require("@nodebb/database");
-const { getUsersFields } = require("@nodebb/user");
+} = (require.main as NodeJS.Module).require("./src/database");
+const { getUsersFields } = (require.main as NodeJS.Module).require("./src/user");
 
 export type Response = "yes" | "maybe" | "no";
 const values: Response[] = ["yes", "maybe", "no"];

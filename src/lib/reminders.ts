@@ -10,17 +10,17 @@ import { getSetting } from "./settings";
 const {
   create: createNotif,
   push: pushNotif,
-} = require("@nodebb/notifications");
-const { getPostFields } = require("@nodebb/posts");
-const meta = require("@nodebb/meta");
+} = (require.main as NodeJS.Module).require("./src/notifications");
+const { getPostFields } = (require.main as NodeJS.Module).require("./src/posts");
+const meta = (require.main as NodeJS.Module).require("./src/meta");
 const {
   getUidsFromSet,
   getUserFields,
   getSettings: getUserSettings,
-} = require("@nodebb/user");
-const { send: sendEmail } = require("@nodebb/emailer");
-const nconf = require("nconf");
-const winston = require("winston");
+} = (require.main as NodeJS.Module).require("./src/user");
+const { send: sendEmail } = (require.main as NodeJS.Module).require("./src/emailer");
+const nconf = (require.main as NodeJS.Module).require("nconf");
+const winston = (require.main as NodeJS.Module).require("winston");
 
 const emailNotification = async ({
   uid,

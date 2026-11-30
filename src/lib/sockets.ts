@@ -10,10 +10,10 @@ import { filterByPid, privilegeNames } from "./privileges";
 import { getOccurencesOfRepetition, repeats } from "./repetition";
 import { getSetting } from "./settings";
 
-const privileges = require("@nodebb/privileges");
-const pluginSockets = require("@nodebb/socket.io/plugins");
-const posts = require("@nodebb/posts");
-const topics = require("@nodebb/topics");
+const privileges = (require.main as NodeJS.Module).require("./src/privileges");
+const pluginSockets = (require.main as NodeJS.Module).require("./src/socket.io/plugins");
+const posts = (require.main as NodeJS.Module).require("./src/posts");
+const topics = (require.main as NodeJS.Module).require("./src/topics");
 
 const can = {
   posts: privileges.posts.can,

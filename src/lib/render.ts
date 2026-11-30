@@ -1,6 +1,6 @@
 import { promisify } from "util";
 
-const authentication = require("@nodebb/routes/authentication");
+const authentication = (require.main as NodeJS.Module).require("./src/routes/authentication");
 
 const render = promisify(
   (

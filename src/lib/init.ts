@@ -2,7 +2,7 @@ import controllers from "./controllers";
 import { static__app_load } from "./hooks";
 import { initNotifierDaemon } from "./reminders";
 
-const nconf = require("nconf");
+const nconf = (require.main as NodeJS.Module).require("nconf");
 
 const primary =
   nconf.get("isPrimary") === "true" || nconf.get("isPrimary") === true;

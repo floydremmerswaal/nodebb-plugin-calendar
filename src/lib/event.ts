@@ -16,9 +16,9 @@ const {
   getObjects,
   exists,
   delete: deleteKey,
-} = require("@nodebb/database");
-const { hooks } = require("@nodebb/plugins");
-const { getCidsByPids, getCidByPid } = require("@nodebb/posts");
+} = (require.main as NodeJS.Module).require("./src/database");
+const { hooks } = (require.main as NodeJS.Module).require("./src/plugins");
+const { getCidsByPids, getCidByPid } = (require.main as NodeJS.Module).require("./src/posts");
 
 const listKey = "plugins:calendar:events";
 const listByEndKey = `${listKey}:byEnd`;

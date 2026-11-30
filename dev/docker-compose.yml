@@ -1,0 +1,41 @@
+# Local NodeBB 4 test environment for this plugin.
+#   1. npm run build            (in the repo root, on the host)
+#   2. docker compose -f dev/docker-compose.yml up --build
+#   3. http://localhost:4567  (admin / adminadmin)
+# After changing plugin code: npm run build && docker compose -f dev/docker-compose.yml restart nodebb
+name: calendar-dev
+
+services:
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    volumes:
+      - mongo-data:/data/db
+
+  nodebb:
+    build: .
+    depends_on:
+      - mongo
+    ports:
+      - "4567:4567"
+    environment:
+      CONFIG: /opt/config/config.json # loader.js only reads the config path from this env var
+      NODEBB_URL: http://localhost:4567
+      NODEBB_ADMIN_USERNAME: admin
+      NODEBB_ADMIN_PASSWORD: adminadmin
+      NODEBB_ADMIN_EMAIL: admin@example.com
+      NODEBB_DB: mongo
+      NODEBB_DB_HOST: mongo
+      NODEBB_DB_PORT: "27017"
+      NODEBB_DB_NAME: nodebb
+    volumes:
+      - ..:/usr/src/app/node_modules/nodebb-plugin-calendar
+      - nodebb-config:/opt/config
+      - nodebb-build:/usr/src/app/build
+      - nodebb-uploads:/usr/src/app/public/uploads
+
+volumes:
+  mongo-data:
+  nodebb-config:
+  nodebb-build:
+  nodebb-uploads:

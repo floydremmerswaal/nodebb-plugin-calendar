@@ -21,7 +21,7 @@ import {
   filter__sanitize_config,
 } from "./hooks";
 
-const { Translator } = require("@nodebb/translator");
+const { Translator } = (require.main as NodeJS.Module).require("./src/translator");
 initTranslatorModule(Translator);
 
 const addNavigation: filter__navigation_available = async (navs) => {

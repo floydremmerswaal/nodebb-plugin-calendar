@@ -8,10 +8,10 @@ import { notify } from "./reminders";
 import { getSetting } from "./settings";
 import { filter__post_save } from "./hooks";
 
-const { hooks } = require("@nodebb/plugins");
-const { getTopicField } = require("@nodebb/topics");
-const { getPostField } = require("@nodebb/posts");
-const winston = require("winston");
+const { hooks } = (require.main as NodeJS.Module).require("./src/plugins");
+const { getTopicField } = (require.main as NodeJS.Module).require("./src/topics");
+const { getPostField } = (require.main as NodeJS.Module).require("./src/posts");
+const winston = (require.main as NodeJS.Module).require("winston");
 
 const isMainPost = async (pid: number, tid: number) => {
   const mainPid = await getTopicField(tid, "mainPid");
