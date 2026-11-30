@@ -1,9 +1,9 @@
 {{{ if users.length }}}
-  {{{ each users }}}
-  <li class="icon pull-left">
-    <a href="{config.relative_path}/user/{users.userslug}">{buildAvatar(users, "md", false)}</a>
-  </li>
-  {{{ end }}}
+{{{ each users }}}
+<li>
+  <a href="{config.relative_path}/user/{./userslug}" title="{./username}">{{buildAvatar(@value, "32px", true)}}</a>
+</li>
+{{{ end }}}
 {{{ else }}}
-  [[calendar:no_x_responses, [[calendar:response_{responseType}]]]]
+<li class="text-muted small">[[calendar:no_x_responses, [[calendar:response_{responseType}]]]]</li>
 {{{ end }}}
