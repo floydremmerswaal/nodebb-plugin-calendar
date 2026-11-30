@@ -51,5 +51,7 @@
   "invalid_date": "Selected dates are invalid",
   "invalid_location": "Location can only be one line",
   "privilege_post_event": "Post events",
-  "privilege_post_mandatory": "Post mandatory events"
+  "privilege_post_mandatory": "Post mandatory events",
+  "repeat_no_days": "Select at least one day of the week",
+  "event_delete_cancelled": "The post was not saved because deleting the event was cancelled"
 }

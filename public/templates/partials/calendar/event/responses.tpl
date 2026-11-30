@@ -1,85 +1,46 @@
-<div class="plugin-calendar-event-responses" data-day="{event.day}">
-  <i class="fa fa-reply" aria-hidden="true"></i>
-  <div class="col-xs-12 col-sm-6">
+<div class="plugin-calendar-event-responses d-flex gap-2" data-day="{event.day}" data-start-date="{event.startDate}">
+  <i class="fa fa-fw fa-reply mt-1" aria-hidden="true"></i>
+  <div class="d-flex flex-column gap-2 flex-grow-1">
     {{{ if event.repeats }}}
-    <div class="input-group plugin-calendar-event-responses-day">
-      <input class="form-control" title="[[calendar:select_day]]" type="text">
-      <span class="input-group-addon">
-        <i class="fa fa-calendar-check-o"></i>
-      </span>
+    <div class="input-group input-group-sm plugin-calendar-event-responses-day" style="max-width: 16rem;">
+      <span class="input-group-text"><i class="fa fa-fw fa-calendar-check-o" aria-hidden="true"></i></span>
+      <input class="form-control" title="[[calendar:select_day]]" type="date">
     </div>
     {{{ end }}}
 
-    <div class="plugin-calendar-event-responses-user btn-group" {{{ if !canRespond }}} style="display: none" {{{ end }}}>
-      <button data-value="no" type="button" class="btn btn-sm btn-danger {active.no}">
-        [[calendar:response_no]]
-      </button>
-      <button data-value="maybe" type="button" class="btn btn-sm btn-default {active.maybe}">
-        [[calendar:response_maybe]]
-      </button>
-      <button data-value="yes" type="button" class="btn btn-sm btn-success {active.yes}">
-        [[calendar:response_yes]]
-      </button>
+    <div class="plugin-calendar-event-responses-user btn-group btn-group-sm align-self-start" {{{ if !canRespond }}}style="display: none;"{{{ end }}}>
+      <button data-value="no" type="button" class="btn btn-outline-danger {active.no}">[[calendar:response_no]]</button>
+      <button data-value="maybe" type="button" class="btn btn-outline-secondary {active.maybe}">[[calendar:response_maybe]]</button>
+      <button data-value="yes" type="button" class="btn btn-outline-success {active.yes}">[[calendar:response_yes]]</button>
     </div>
 
-    <div class="panel-group plugin-calendar-event-responses-lists" data-loaded="false">
-      <div class="panel panel-default closed">
-        <div class="panel-heading">
-          <a role="button" href="#"
-          class="btn btn-sm btn-info" aria-expanded="true">
-            <i class="fa fa-chevron-down pull-right"></i>
-            [[calendar:response_yes]]
-            {{{ if !event.repeats }}}
-            <span class="plugin-calendar-event-responses-list-yes-count">{event.responsesCount.yes}</span>
-            {{{ end }}}
-          </a>
-        </div>
-        <div class="panel-collapse">
-          <div class="panel-body">
-            <ul class="plugin-calendar-event-responses-list-yes">
-              <!-- yes responses go here -->
-            </ul>
-          </div>
-        </div>
-      </div>
-      <div class="panel panel-default closed">
-        <div class="panel-heading">
-          <a role="button" href="#"
-          class="btn btn-sm btn-link" aria-expanded="true">
-            <i class="fa fa-chevron-down pull-right"></i>
-            [[calendar:response_maybe]]
-            {{{ if !event.repeats }}}
-            <span class="plugin-calendar-event-responses-list-maybe-count">{event.responsesCount.maybe}</span>
-            {{{ end }}}
-          </a>
-        </div>
-        <div class="panel-collapse">
-          <div class="panel-body">
-            <ul class="plugin-calendar-event-responses-list-maybe">
-              <!-- maybe responses go here -->
-            </ul>
-          </div>
-        </div>
-      </div>
-      <div class="panel panel-default closed">
-        <div class="panel-heading">
-          <a role="button" href="#"
-          class="btn btn-sm btn-warning" aria-expanded="true">
-            <i class="fa fa-chevron-down pull-right"></i>
-            [[calendar:response_no]]
-            {{{ if !event.repeats }}}
-            <span class="plugin-calendar-event-responses-list-no-count">{event.responsesCount.no}</span>
-            {{{ end }}}
-          </a>
-        </div>
-        <div class="panel-collapse">
-          <div class="panel-body">
-            <ul class="plugin-calendar-event-responses-list-no">
-              <!-- no responses go here -->
-            </ul>
-          </div>
-        </div>
-      </div>
+    <div class="plugin-calendar-event-responses-lists d-flex flex-column gap-1" data-loaded="false">
+      <button class="plugin-calendar-event-responses-toggle btn btn-sm btn-light align-self-start" data-type="yes" type="button" aria-expanded="false">
+        <i class="fa fa-fw fa-chevron-down" aria-hidden="true"></i>
+        [[calendar:response_yes]]
+        {{{ if !event.repeats }}}
+        <span class="plugin-calendar-event-responses-list-yes-count badge text-bg-success">{event.responsesCount.yes}</span>
+        {{{ end }}}
+      </button>
+      <ul class="plugin-calendar-event-responses-list-yes list-unstyled d-flex flex-wrap align-items-center gap-1 m-0 d-none"></ul>
+
+      <button class="plugin-calendar-event-responses-toggle btn btn-sm btn-light align-self-start" data-type="maybe" type="button" aria-expanded="false">
+        <i class="fa fa-fw fa-chevron-down" aria-hidden="true"></i>
+        [[calendar:response_maybe]]
+        {{{ if !event.repeats }}}
+        <span class="plugin-calendar-event-responses-list-maybe-count badge text-bg-secondary">{event.responsesCount.maybe}</span>
+        {{{ end }}}
+      </button>
+      <ul class="plugin-calendar-event-responses-list-maybe list-unstyled d-flex flex-wrap align-items-center gap-1 m-0 d-none"></ul>
+
+      <button class="plugin-calendar-event-responses-toggle btn btn-sm btn-light align-self-start" data-type="no" type="button" aria-expanded="false">
+        <i class="fa fa-fw fa-chevron-down" aria-hidden="true"></i>
+        [[calendar:response_no]]
+        {{{ if !event.repeats }}}
+        <span class="plugin-calendar-event-responses-list-no-count badge text-bg-danger">{event.responsesCount.no}</span>
+        {{{ end }}}
+      </button>
+      <ul class="plugin-calendar-event-responses-list-no list-unstyled d-flex flex-wrap align-items-center gap-1 m-0 d-none"></ul>
     </div>
   </div>
 </div>
