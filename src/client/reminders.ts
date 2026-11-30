@@ -1,127 +1,119 @@
 import moment from 'moment';
 
-const makeListElement = (n: number) => {
-  const zero = moment(0);
-  const li = $(
-    `<li class="plugin-calendar-event-editor-reminder" data-value="${n}">
-      ${zero.to(n, true)}
-      <a class="remove" href="#">
-        <i class="fa fa-times"></i>
-      </a>
-    </li>`
-  );
-  li.data('value', n);
-  return li;
+const units = {
+  mm: 1000 * 60,
+  hh: 1000 * 60 * 60,
+  dd: 1000 * 60 * 60 * 24,
 };
 
-interface Reminders {
+export interface Reminders {
   setReminders(reminders: number[]): void;
   getReminders(): number[];
   addReminder(n: number): void;
   removeReminder(n: number): void;
 }
 
-const factory = ($ul: JQuery): Reminders => {
-  const addButtons = $ul
-    .find('#plugin-calendar-event-editor-reminders-add li > a');
+/**
+ * Reminder editor inside the event editor modal (`root`).
+ * Markup: partials/calendar/event-creation-form.tpl + event-creation-custom-reminder.tpl
+ */
+const factory = (root: HTMLElement): Reminders => {
+  const list = root.querySelector<HTMLUListElement>('#plugin-calendar-event-editor-reminders')!;
+  const select = root.querySelector<HTMLSelectElement>('#plugin-calendar-event-editor-reminders-add')!;
+  const custom = root.querySelector<HTMLElement>('#plugin-calendar-event-editor-reminder-custom')!;
+  const customNumber = custom.querySelector<HTMLInputElement>('#plugin-calendar-event-editor-reminder-custom-number')!;
+  const customAdd = custom.querySelector<HTMLButtonElement>('#plugin-calendar-event-editor-reminder-custom-add')!;
+  const customCancel = custom.querySelector<HTMLButtonElement>('#plugin-calendar-event-editor-reminder-custom-cancel')!;
+
+  // already-translated "Delete" label of the modal's delete button
+  const removeLabel = root.querySelector('#plugin-calendar-event-editor-delete')?.getAttribute('aria-label') || 'Delete';
+
+  let reminders: number[] = [];
+
+  const renderList = () => {
+    const zero = moment(0);
+    list.innerHTML = '';
+    reminders.forEach((n) => {
+      const li = document.createElement('li');
+      li.className = 'plugin-calendar-event-editor-reminder badge text-bg-light border d-inline-flex align-items-center gap-1 fs-6 fw-normal';
+      li.dataset.value = String(n);
+
+      const text = document.createElement('span');
+      text.textContent = zero.to(n, true);
+      li.appendChild(text);
+
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'btn-close remove';
+      remove.style.fontSize = '0.6em';
+      remove.setAttribute('aria-label', removeLabel);
+      remove.title = removeLabel;
+      li.appendChild(remove);
+
+      list.appendChild(li);
+    });
+  };
+
+  const hideCustom = () => {
+    custom.classList.add('d-none');
+  };
 
   const methods: Reminders = {
-    setReminders: (reminders) => {
-      $ul.find('li.plugin-calendar-event-editor-reminder').remove();
-      $ul.data('value', reminders);
-      reminders
-        .reverse()
-        .map(makeListElement)
-        .forEach(el => $ul.prepend(el));
+    setReminders: (values) => {
+      reminders = [...new Set(values)].filter(n => Number.isFinite(n)).sort((a, b) => a - b);
+      renderList();
+      select.value = '';
+      hideCustom();
     },
-    getReminders: () => $ul.data('value'),
+    getReminders: () => [...reminders],
     addReminder: (n) => {
-      const nots = $ul.data('value');
-      if (nots.includes(n)) {
+      if (!Number.isFinite(n) || n <= 0 || reminders.includes(n)) {
         return;
       }
-
-      const reminders = [...nots, n].sort((a, b) => b - a);
-      const index = reminders.reverse().indexOf(n);
-      $ul.data('value', reminders);
-
-      const li = makeListElement(n);
-
-      if (index === 0) {
-        $ul.prepend(li);
-      } else {
-        $ul.find(`li.plugin-calendar-event-editor-reminder:nth-of-type(${index})`).after(li);
-      }
+      reminders = [...reminders, n].sort((a, b) => a - b);
+      renderList();
     },
     removeReminder: (n) => {
-      const nots: number[] = $ul.data('value');
-      if (!nots.includes(n)) {
-        return;
-      }
-
-      const reminders = nots.filter(not => not !== n);
-      $ul.data('value', reminders);
-
-      $ul.find(`li.plugin-calendar-event-editor-reminder[data-value=${n}]`).remove();
+      reminders = reminders.filter(x => x !== n);
+      renderList();
     },
   };
 
-  const popup = $('#plugin-calendar-event-editor-reminder-custom');
-  const input = popup.find('#plugin-calendar-event-editor-reminder-custom-number');
-  const radios = popup.find('#plugin-calendar-event-editor-reminder-custom-unit');
-  const button = popup.find('button.btn-primary');
-
-  radios.find('.btn').on('click', (e) => {
-    $(e.target)
-      .addClass('active')
-      .siblings()
-      .removeClass('active');
+  select.addEventListener('change', () => {
+    const { value } = select;
+    if (value === 'custom') {
+      custom.classList.remove('d-none');
+      customNumber.focus();
+    } else if (value) {
+      methods.addReminder(parseInt(value, 10));
+      hideCustom();
+    }
+    select.value = '';
   });
 
-  const promptCustom = (addNotif: (ms: number) => void) => {
-    button.on('click', () => {
-      const unit = String(radios.find(':checked').val());
-      const number = parseInt(String(input.val()), 10);
-
-      if (unit !== 'mm' && unit !== 'hh' && unit !== 'dd') {
-        return;
-      }
-
-      const map = {
-        mm: 1000 * 60,
-        hh: 1000 * 60 * 60,
-        dd: 1000 * 60 * 60 * 24,
-      };
-      const ms = map[unit] * number;
-
-      addNotif(ms);
-      popup.slideUp(200);
-      button.off('click');
-    });
-
-    popup.slideDown(200);
-  };
-
-  popup.on('click', (e) => {
-    e.stopPropagation();
-  });
-
-  addButtons.on('click', (e) => {
-    const el = $(e.target).closest('li');
-    const n = el.data('value');
-
-    if (n === 'custom') {
-      e.preventDefault();
-      e.stopPropagation();
-      promptCustom(notif => methods.addReminder(notif));
+  customAdd.addEventListener('click', () => {
+    const checked = custom.querySelector<HTMLInputElement>('input[name="reminder-custom-unit"]:checked');
+    const unit = checked?.value as keyof typeof units | undefined;
+    const number = parseInt(customNumber.value, 10);
+    if (!unit || !units[unit] || !Number.isFinite(number) || number <= 0) {
+      customNumber.classList.add('is-invalid');
       return;
     }
-    methods.addReminder(n);
+    customNumber.classList.remove('is-invalid');
+    methods.addReminder(units[unit] * number);
+    hideCustom();
   });
 
-  $ul.on('click', 'li.plugin-calendar-event-editor-reminder .remove', (e) => {
+  customCancel.addEventListener('click', hideCustom);
+
+  list.addEventListener('click', (e) => {
+    const target = e.target as Element;
+    const remove = target.closest('.remove');
+    if (!remove) {
+      return;
+    }
     e.preventDefault();
-    const n = $(e.target).closest('li').data('value');
+    const n = parseInt(remove.closest<HTMLElement>('li')?.dataset.value || '', 10);
     methods.removeReminder(n);
   });
 

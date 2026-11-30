@@ -89,3 +89,20 @@ interface Socket {
   ): Socket;
 }
 declare const socket: Socket;
+
+// ---- added for the NodeBB 4 client port (calendar/event, calendar/composer) ----
+
+declare module 'hooks' {
+  type HookListener = (data: any) => any; // eslint-disable-line @typescript-eslint/no-explicit-any
+  const hooks: {
+    on(hookName: string, listener: HookListener): unknown;
+    off(hookName: string, listener: HookListener): unknown;
+    onPage(hookName: string, listener: HookListener): unknown;
+    fire(hookName: string, data?: unknown): unknown;
+  };
+  export default hooks;
+}
+
+declare module 'composer/formatting' {
+  export const exitFullscreen: () => void;
+}

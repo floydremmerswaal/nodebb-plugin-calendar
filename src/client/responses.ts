@@ -1,214 +1,282 @@
 import { translate } from 'translator';
-import Benchpress from 'benchpress';
-import alerts from 'alerts';
-import moment from 'moment';
-import 'eonasdan-bootstrap-datetimepicker';
+import { render } from 'benchpress';
+import * as alerts from 'alerts';
+import type { Response, ResponseCollection } from '../lib/responses';
+import { translateCards } from './translation';
+import { localDateToDay, dayToLocalDate } from './dateInputs';
 
-const addResponsesToPost = (pid: number, cb: () => void) => {
-  const $responses = $(`[data-pid=${pid}] .plugin-calendar-event-responses-lists`);
-  const day = $(`[data-pid=${pid}] [data-day]`).attr('data-day');
+// Day-picker helpers for repeating events (see dateInputs.ts)
+export { localDateToDay, dayToLocalDate };
 
-  if (!$responses.length) {
-    return;
+const responseValues: Response[] = ['yes', 'maybe', 'no'];
+
+const reportError = (err: Error | null | undefined) => {
+  if (err && err.message) {
+    alerts.error(err);
   }
+};
 
-  socket.emit('plugins.calendar.getResponses', { pid, day }, (err, responses) => {
+const getPid = (el: Element): number => parseInt(el.closest('[data-pid]')?.getAttribute('data-pid') || '', 10);
+
+const getStartDate = (container: HTMLElement): number | undefined => {
+  const start = parseInt(container.dataset.startDate || '', 10);
+  return Number.isFinite(start) ? start : undefined;
+};
+
+const getResponses = (pid: number, day?: string) => new Promise<ResponseCollection>((
+  resolve,
+  reject
+) => {
+  socket.emit('plugins.calendar.getResponses', { pid, day: day || undefined }, (err, responses) => {
     if (err) {
-      if (err.message) {
-        alerts.error(err);
-      }
-      throw err;
+      reject(err);
+    } else {
+      resolve(responses);
     }
-    if (!responses ||
-    !responses.yes ||
-    !responses.maybe ||
-    !responses.no) {
-      return;
+  });
+});
+
+const getUserResponse = (pid: number, day?: string) => new Promise<Response | null>((
+  resolve,
+  reject
+) => {
+  socket.emit('plugins.calendar.getUserResponse', { pid, day: day || undefined }, (err, value) => {
+    if (err) {
+      reject(err);
+    } else {
+      resolve(value || null);
     }
+  });
+});
 
-    const yess = $responses.find('.plugin-calendar-event-responses-list-yes');
-    const maybes = $responses.find('.plugin-calendar-event-responses-list-maybe');
-    const nos = $responses.find('.plugin-calendar-event-responses-list-no');
-
-    Promise.all(
-      [
-        { responseType: 'yes', users: responses.yes },
-        { responseType: 'maybe', users: responses.maybe },
-        { responseType: 'no', users: responses.no },
-      ].map(data => Benchpress.render('partials/calendar/event/response-list', data).then(html => translate(html)))
-    ).then(([yes, maybe, no]) => {
-      yess.empty().append(yes);
-      maybes.empty().append(maybe);
-      nos.empty().append(no);
-
-      cb();
-    });
+const setActiveButton = (container: HTMLElement, value: Response) => {
+  container.querySelectorAll<HTMLButtonElement>('.plugin-calendar-event-responses-user [data-value]').forEach((btn) => {
+    const active = btn.dataset.value === value;
+    btn.classList.toggle('active', active);
+    btn.setAttribute('aria-pressed', String(active));
   });
 };
 
-const setupDTP = (responses: JQuery, day?: string): void => {
-  const dayInput = responses.find('.plugin-calendar-event-responses-day input');
-  if (!dayInput.length) {
+const collapseLists = (container: HTMLElement) => {
+  const lists = container.querySelector<HTMLElement>('.plugin-calendar-event-responses-lists');
+  if (!lists) {
     return;
   }
-  const m = day ? moment.utc(day) : moment();
+  lists.dataset.loaded = 'false';
+  lists.querySelectorAll<HTMLElement>('ul').forEach((ul) => {
+    ul.classList.add('d-none');
+    ul.innerHTML = '';
+  });
+  lists.querySelectorAll<HTMLElement>('.plugin-calendar-event-responses-toggle').forEach((btn) => {
+    btn.setAttribute('aria-expanded', 'false');
+  });
+};
 
-  dayInput.datetimepicker({
-    icons: {
-      time: 'fa fa-clock-o',
-      date: 'fa fa-calendar',
-      up: 'fa fa-arrow-up',
-      down: 'fa fa-arrow-down',
-      previous: 'fa fa-arrow-left',
-      next: 'fa fa-arrow-right',
-      today: 'fa fa-crosshairs',
-      clear: 'fa fa-trash',
-      close: 'fa fa-times',
-    },
-    allowInputToggle: true,
-    locale: (config.userLang || config.defaultLang).toLowerCase().replace(/_/g, '-'),
-    format: 'L',
-    useCurrent: true,
-  }).data('DateTimePicker').date(m);
+const loadLists = async (container: HTMLElement): Promise<boolean> => {
+  const lists = container.querySelector<HTMLElement>('.plugin-calendar-event-responses-lists');
+  const pid = getPid(container);
+  if (!lists || !Number.isFinite(pid)) {
+    return false;
+  }
+
+  const responses = await getResponses(pid, container.dataset.day);
+  if (!responses || !responses.yes || !responses.maybe || !responses.no) {
+    return false;
+  }
+
+  const html = await Promise.all(responseValues.map(responseType => render(
+    'partials/calendar/event/response-list',
+    { responseType, users: responses[responseType] }
+  ).then(rendered => translate(rendered))));
+
+  responseValues.forEach((type, i) => {
+    const ul = lists.querySelector<HTMLElement>(`.plugin-calendar-event-responses-list-${type}`);
+    if (ul) {
+      ul.innerHTML = html[i];
+    }
+    const count = lists.querySelector<HTMLElement>(`.plugin-calendar-event-responses-list-${type}-count`);
+    if (count) {
+      count.textContent = String(responses[type].length);
+    }
+  });
+  lists.dataset.loaded = 'true';
+  return true;
+};
+
+const setupDayInput = (container: HTMLElement) => {
+  const input = container.querySelector<HTMLInputElement>('.plugin-calendar-event-responses-day input');
+  if (!input) {
+    return;
+  }
+  // empty `data-day` = responses for the event as a whole (no specific occurrence)
+  input.value = dayToLocalDate(container.dataset.day || '', getStartDate(container));
+};
+
+/**
+ * Set up the responses UI of one `.plugin-calendar-event-responses` element:
+ * day picker value, visibility of the yes/maybe/no buttons, the current user's response.
+ */
+const setupResponses = async (container: HTMLElement): Promise<void> => {
+  const pid = getPid(container);
+  if (!Number.isFinite(pid)) {
+    return;
+  }
+  // eslint-disable-next-line no-param-reassign
+  container.dataset.setup = 'true';
+
+  setupDayInput(container);
+
+  const buttons = container.querySelector<HTMLElement>('.plugin-calendar-event-responses-user');
+  if (!buttons || !app.user.uid) {
+    return;
+  }
+
+  try {
+    const value = await getUserResponse(pid, container.dataset.day);
+    buttons.style.display = '';
+    setActiveButton(container, value || 'no');
+  } catch (err) {
+    if ((err as Error)?.message !== '[[error:no-privileges]]') {
+      reportError(err as Error);
+    }
+  }
+};
+
+const onResponseClick = (button: HTMLElement) => {
+  const container = button.closest<HTMLElement>('.plugin-calendar-event-responses');
+  const value = button.dataset.value as Response;
+  if (!container || !responseValues.includes(value)) {
+    return;
+  }
+  const pid = getPid(container);
+  const day = container.dataset.day || undefined;
+
+  socket.emit('plugins.calendar.submitResponse', { pid, value, day }, (err) => {
+    if (err) {
+      reportError(err);
+      return;
+    }
+    alerts.success();
+    setActiveButton(container, value);
+    const lists = container.querySelector<HTMLElement>('.plugin-calendar-event-responses-lists');
+    if (lists && lists.dataset.loaded === 'true') {
+      loadLists(container).catch(reportError);
+    }
+  });
+};
+
+const onToggleClick = async (toggle: HTMLElement) => {
+  const container = toggle.closest<HTMLElement>('.plugin-calendar-event-responses');
+  const lists = container?.querySelector<HTMLElement>('.plugin-calendar-event-responses-lists');
+  const type = toggle.dataset.type;
+  if (!container || !lists || !type) {
+    return;
+  }
+  const ul = lists.querySelector<HTMLElement>(`.plugin-calendar-event-responses-list-${type}`);
+  if (!ul) {
+    return;
+  }
+
+  const show = ul.classList.contains('d-none');
+  if (show && lists.dataset.loaded !== 'true') {
+    try {
+      if (!await loadLists(container)) {
+        return;
+      }
+    } catch (err) {
+      reportError(err as Error);
+      return;
+    }
+  }
+  ul.classList.toggle('d-none', !show);
+  toggle.setAttribute('aria-expanded', String(show));
+};
+
+const onDayChange = (input: HTMLInputElement) => {
+  const container = input.closest<HTMLElement>('.plugin-calendar-event-responses');
+  if (!container) {
+    return;
+  }
+  container.dataset.day = localDateToDay(input.value, getStartDate(container));
+  collapseLists(container);
+  setupResponses(container);
+};
+
+let initialized = false;
+
+/** Register the delegated (document-level) event handlers. Idempotent. */
+export const initialize = (): void => {
+  if (initialized) {
+    return;
+  }
+  initialized = true;
+
+  document.body.addEventListener('click', (e) => {
+    const target = e.target as Element | null;
+    if (!target || typeof target.closest !== 'function') {
+      return;
+    }
+    const responseButton = target.closest<HTMLElement>('.plugin-calendar-event-responses-user [data-value]');
+    if (responseButton) {
+      e.preventDefault();
+      onResponseClick(responseButton);
+      return;
+    }
+    const toggle = target.closest<HTMLElement>('.plugin-calendar-event-responses-toggle');
+    if (toggle) {
+      e.preventDefault();
+      onToggleClick(toggle);
+    }
+  });
+
+  document.body.addEventListener('change', (e) => {
+    const target = e.target as Element | null;
+    if (target && typeof target.matches === 'function' && target.matches('.plugin-calendar-event-responses-day input')) {
+      onDayChange(target as HTMLInputElement);
+    }
+  });
 };
 
 const noop = () => {};
 
-const setupPost = ({ pid, e }: { pid: number, e?: JQuery.Event }, cb = noop): void => {
-  let buttonCont = $(`[data-pid=${pid}] .plugin-calendar-event-responses-user`);
-  const responses = buttonCont.closest('[data-day]');
-  const day = responses.attr('data-day');
+/**
+ * Set up the responses UI of the event in post `pid`, everywhere it appears on the page
+ * (topic, calendar page modal, ...). Translates the event card first if necessary
+ * (translation replaces the card's innerHTML). Calls `cb` when done; also returns a promise.
+ *
+ * Calendar page usage: insert the card into an element with `data-pid`, set `data-day`
+ * on the card's `[data-day]` element (for repeating events), then call this.
+ */
+export const setupPost = ({ pid }: { pid: number }, cb: () => void = noop): Promise<void> => {
+  initialize();
+  const scopes = [...document.querySelectorAll<HTMLElement>(`[data-pid="${pid}"]`)];
 
-  if (!buttonCont.length) {
-    cb();
-    return;
-  }
-
-  if (!e) {
-    setupDTP(responses, day);
-  }
-
-  if (!app.user.uid) {
-    cb();
-    return;
-  }
-
-  socket.emit('plugins.calendar.getUserResponse', { pid, day }, (err, value) => {
-    if (err && err.message === '[[error:no-privileges]]') {
-      cb();
-      return;
-    }
-
-    buttonCont.show();
-
-    if (err) {
-      alerts.error(err);
-      throw err;
-    }
-
-    buttonCont = $(`[data-pid=${pid}] .plugin-calendar-event-responses-user`);
-    const button = buttonCont.find(`[data-value=${value || 'no'}]`);
-
-    button.siblings().removeClass('active');
-    button.addClass('active');
-
-    cb();
-  });
+  return Promise.all(scopes.map(scope => translateCards(scope)))
+    .then(() => {
+      const containers = new Set<HTMLElement>();
+      scopes.forEach((scope) => {
+        scope.querySelectorAll<HTMLElement>('.plugin-calendar-event-responses').forEach((container) => {
+          if (getPid(container) === pid) {
+            containers.add(container);
+          }
+        });
+      });
+      return Promise.all([...containers].map(setupResponses));
+    })
+    .catch((err) => {
+      // eslint-disable-next-line no-console
+      console.error('[calendar] failed to set up responses', err);
+    })
+    .then(() => cb());
 };
 
-let initialized = false;
-const initialize = (): void => {
-  if (initialized) {
-    return;
-  }
-
-  $(document.body).on('click', '.plugin-calendar-event-responses-user .btn', (e) => {
-    const button = $(e.target);
-    const value = button.data('value');
-    const pid = parseInt(button.closest('[data-pid]').attr('data-pid') || '', 10);
-    const day = button.closest('[data-day]').attr('data-day');
-
-    socket.emit('plugins.calendar.submitResponse', { pid, value, day }, (err) => {
-      if (err) {
-        if (err.message) {
-          alerts.error(err);
-        }
-        throw err;
-      }
-      alerts.success();
-      button.siblings().removeClass('active');
-      button.addClass('active');
-    });
-  });
-
-  $(document.body).on('change dp.change', '.plugin-calendar-event-responses-day input', (e) => {
-    const input = $(e.target);
-    const data = input.data('DateTimePicker');
-    const day = data && data.date().utc().format('YYYY-MM-DD');
-
-    const pid = parseInt(input.closest('[data-pid]').attr('data-pid') || '', 10);
-    const responses = input.closest('[data-day]');
-    responses.attr('data-day', day);
-
-    responses
-      .find('.plugin-calendar-event-responses-lists')
-      .attr('data-loaded', 'false')
-      .find('.panel')
-      .addClass('closed');
-
-    setupPost({ pid, e });
-  });
-
-  const checkPosts = (e: unknown, data: {
-    posts?: { pid: number }[],
-    post?: { pid: number },
-  }) => {
-    const posts = data.posts || (data.post && [data.post]) || ajaxify.data.posts;
-
-    if (posts && posts.length > 0) {
-      setTimeout(() => {
-        posts.forEach(post => setupPost({ pid: post.pid }));
-      }, 200);
-    }
-  };
-
-  $(document.body).on(
-    'click',
-    '[data-pid] .plugin-calendar-event-responses-lists .panel-heading a',
-    (e) => {
-      const target = $(e.target).closest('a');
-      const notLoaded = target.is('[data-loaded=false] a');
-      const pid = parseInt(target.closest('[data-pid]').attr('data-pid') || '', 10);
-
-      const toggle = () => {
-        const panel = target.closest('.panel');
-        const cont = panel.find('.panel-collapse');
-        const height = cont.children()[0].scrollHeight;
-        cont.css('height', `${height}px`);
-        panel.toggleClass('closed');
-      };
-
-      if (notLoaded) {
-        addResponsesToPost(pid, toggle);
-        target
-          .closest('.plugin-calendar-event-responses-lists')
-          .attr('data-loaded', 'true');
-      } else {
-        toggle();
-      }
-
-      e.preventDefault();
-    }
-  );
-
-  $(window).on([
-    'action:posts.loaded',
-    'action:ajaxify.end',
-    'action:posts.edited',
-  ].join(' '), checkPosts);
-  checkPosts(null, ajaxify.data);
-
-  initialized = true;
+/**
+ * Set up every event card in `root` whose responses have not been set up yet.
+ * Cards must already be translated. Cards inside the composer preview are skipped.
+ */
+export const setupAll = (root: ParentNode = document): Promise<void> => {
+  initialize();
+  const containers = [...root.querySelectorAll<HTMLElement>('.plugin-calendar-event-responses:not([data-setup])')]
+    .filter(container => !container.closest('.composer'));
+  return Promise.all(containers.map(setupResponses)).then(() => undefined);
 };
-
-export { setupPost, setupDTP, initialize };
