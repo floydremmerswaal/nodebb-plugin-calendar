@@ -1,7 +1,7 @@
 import { translate } from 'translator';
 import { render } from 'benchpress';
 import * as alerts from 'alerts';
-import type { Response, ResponseCollection } from '../lib/responses';
+import type { Response, ResponseCollection, ResponseHistoryItem } from '../lib/responses';
 import { translateCards } from './translation';
 import { localDateToDay, dayToLocalDate } from './dateInputs';
 
@@ -48,6 +48,95 @@ const getUserResponse = (pid: number, day?: string) => new Promise<Response | nu
     }
   });
 });
+
+const getHistory = (pid: number, day?: string) => new Promise<ResponseHistoryItem[]>((
+  resolve,
+  reject
+) => {
+  socket.emit('plugins.calendar.getResponseHistory', { pid, day: day || undefined }, (err, entries) => {
+    if (err) {
+      reject(err);
+    } else {
+      resolve(entries || []);
+    }
+  });
+});
+
+const badgeClass: Record<Response, string> = {
+  yes: 'text-bg-success',
+  maybe: 'text-bg-secondary',
+  no: 'text-bg-danger',
+};
+
+// e.g. "di 1 dec 2026, 14:32" in the forum language
+const formatWhen = (timestamp: number): string => {
+  const lang = (config.userLang || 'en-GB').replace(/_/g, '-');
+  const options: Intl.DateTimeFormatOptions = {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  };
+  try {
+    return new Date(timestamp).toLocaleString(lang, options);
+  } catch (e) {
+    return new Date(timestamp).toLocaleString(undefined, options);
+  }
+};
+
+const historyList = (container: HTMLElement) => container.querySelector<HTMLElement>('.plugin-calendar-event-responses-history-list');
+
+const loadHistory = async (container: HTMLElement): Promise<void> => {
+  const list = historyList(container);
+  const pid = getPid(container);
+  if (!list || !Number.isFinite(pid)) {
+    return;
+  }
+  const entries = await getHistory(pid, container.dataset.day);
+  const html = await render('partials/calendar/event/response-history', {
+    entries: entries.map(entry => ({
+      ...entry,
+      fromClass: entry.from ? badgeClass[entry.from] : '',
+      toClass: badgeClass[entry.to],
+      iso: new Date(entry.timestamp).toISOString(),
+      when: formatWhen(entry.timestamp),
+    })),
+  });
+  list.innerHTML = await translate(html);
+  list.dataset.loaded = 'true';
+};
+
+const collapseHistory = (container: HTMLElement) => {
+  const list = historyList(container);
+  if (list) {
+    list.classList.add('d-none');
+    list.innerHTML = '';
+    delete list.dataset.loaded;
+  }
+  container.querySelector('.plugin-calendar-event-responses-history-toggle')?.setAttribute('aria-expanded', 'false');
+};
+
+const onHistoryToggleClick = async (toggle: HTMLElement) => {
+  const container = toggle.closest<HTMLElement>('.plugin-calendar-event-responses');
+  const list = container && historyList(container);
+  if (!container || !list) {
+    return;
+  }
+  const show = list.classList.contains('d-none');
+  if (show) {
+    try {
+      // always refetch: others may have changed their response meanwhile
+      await loadHistory(container);
+    } catch (err) {
+      reportError(err as Error);
+      return;
+    }
+  }
+  list.classList.toggle('d-none', !show);
+  toggle.setAttribute('aria-expanded', String(show));
+};
 
 const setActiveButton = (container: HTMLElement, value: Response) => {
   container.querySelectorAll<HTMLButtonElement>('.plugin-calendar-event-responses-user [data-value]').forEach((btn) => {
@@ -162,6 +251,9 @@ const onResponseClick = (button: HTMLElement) => {
     if (lists && lists.dataset.loaded === 'true') {
       loadLists(container).catch(reportError);
     }
+    if (historyList(container)?.dataset.loaded === 'true') {
+      loadHistory(container).catch(reportError);
+    }
   });
 };
 
@@ -199,6 +291,7 @@ const onDayChange = (input: HTMLInputElement) => {
   }
   container.dataset.day = localDateToDay(input.value, getStartDate(container));
   collapseLists(container);
+  collapseHistory(container);
   setupResponses(container);
 };
 
@@ -220,6 +313,12 @@ export const initialize = (): void => {
     if (responseButton) {
       e.preventDefault();
       onResponseClick(responseButton);
+      return;
+    }
+    const historyToggle = target.closest<HTMLElement>('.plugin-calendar-event-responses-history-toggle');
+    if (historyToggle) {
+      e.preventDefault();
+      onHistoryToggleClick(historyToggle);
       return;
     }
     const toggle = target.closest<HTMLElement>('.plugin-calendar-event-responses-toggle');

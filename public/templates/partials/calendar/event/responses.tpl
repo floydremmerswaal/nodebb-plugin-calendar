@@ -42,5 +42,13 @@
       </button>
       <ul class="plugin-calendar-event-responses-list-no list-unstyled d-flex flex-wrap align-items-center gap-1 m-0 d-none"></ul>
     </div>
+
+    <div class="plugin-calendar-event-responses-history d-flex flex-column gap-1">
+      <button class="plugin-calendar-event-responses-history-toggle btn btn-sm btn-link text-reset text-decoration-none px-0 align-self-start" type="button" aria-expanded="false">
+        <i class="fa fa-fw fa-history" aria-hidden="true"></i>
+        [[calendar:response_history]]
+      </button>
+      <ol class="plugin-calendar-event-responses-history-list list-unstyled small m-0 d-none"></ol>
+    </div>
   </div>
 </div>

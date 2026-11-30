@@ -2,8 +2,10 @@ import {
   getAll as getAllResponses,
   submitResponse,
   getUserResponse,
+  getHistory,
   Response,
   ResponseCollection,
+  ResponseHistoryItem,
 } from "./responses";
 import { getEventsByDate, escapeEvent, EventWithDeleted } from "./event";
 import { filterByPid, privilegeNames } from "./privileges";
@@ -39,6 +41,10 @@ export interface SocketReqRes {
   "plugins.calendar.getUserResponse": {
     Request: { pid: number; day?: string };
     Response: Response;
+  };
+  "plugins.calendar.getResponseHistory": {
+    Request: { pid: number; day?: string };
+    Response: ResponseHistoryItem[];
   };
   "plugins.calendar.getEventsByDate": {
     Request: { startDate: number; endDate: number };
@@ -111,6 +117,10 @@ const getUserResponseSocket: SocketHandler<
   "plugins.calendar.getUserResponse"
 > = async ({ uid }, { pid, day }) => await getUserResponse({ uid, pid, day });
 
+const getResponseHistorySocket: SocketHandler<
+  "plugins.calendar.getResponseHistory"
+> = async ({ uid }, { pid, day }) => await getHistory({ uid, pid, day });
+
 const getEventsByDateSocket: SocketHandler<
   "plugins.calendar.getEventsByDate"
 > = async ({ uid }, { startDate, endDate }) => {
@@ -153,5 +163,6 @@ pluginSockets.calendar = {
   getResponses: getResponsesSocket,
   submitResponse: submitResponseSocket,
   getUserResponse: getUserResponseSocket,
+  getResponseHistory: getResponseHistorySocket,
   getEventsByDate: getEventsByDateSocket,
 };

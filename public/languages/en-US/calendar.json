@@ -53,5 +53,7 @@
   "privilege_post_event": "Post events",
   "privilege_post_mandatory": "Post mandatory events",
   "repeat_no_days": "Select at least one day of the week",
-  "event_delete_cancelled": "The post was not saved because deleting the event was cancelled"
+  "event_delete_cancelled": "The post was not saved because deleting the event was cancelled",
+  "response_history": "Response history",
+  "response_history_empty": "No changes yet"
 }
