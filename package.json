@@ -1,6 +1,6 @@
 {
   "name": "nodebb-plugin-calendar",
-  "version": "1.3.0",
+  "version": "2.0.0",
   "description": "Calendar and events for NodeBB",
   "main": "build/lib",
   "scripts": {
@@ -29,7 +29,7 @@
   },
   "homepage": "https://github.com/pitaj/nodebb-plugin-calendar#readme",
   "devDependencies": {
-    "@types/bootstrap": "^3.4.0",
+    "@types/bootstrap": "^5.2.10",
     "@types/eonasdan-bootstrap-datetimepicker": "^4.17.29",
     "@types/express": "^4.17.16",
     "@types/nconf": "^0.10.3",
@@ -54,7 +54,11 @@
     "source-map-support": "^0.5.21",
     "validator": "^13.7.0"
   },
+  "overrides": {
+    "moment-timezone": "^0.5.35",
+    "bootstrap": "^3.4.2"
+  },
   "nbbpm": {
-    "compatibility": "^2.0.0"
+    "compatibility": "^4.0.0"
   }
 }

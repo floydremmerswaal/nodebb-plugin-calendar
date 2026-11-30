@@ -1,29 +1,26 @@
-const {
-  getObject,
-  getObjectField,
-  setObject,
-} = (require.main as NodeJS.Module).require('./src/database');
+const { getObject, getObjectField, setObject } = require("@nodebb/database");
 
 export interface Settings {
   // reminder checking interval [ms]
-  checkingInterval: number,
+  checkingInterval: number;
   // tie respond privileges to reply, instead of view
-  respondIfCanReply: boolean,
+  respondIfCanReply: boolean;
   // events can only be posted in the main post of a topic
-  mainPostOnly: boolean,
+  mainPostOnly: boolean;
   // views available in fullcalendar view
-  calendarViews: string,
+  calendarViews: string;
 }
 
 const convert = {
   checkingInterval: (x: string) => parseInt(x, 10) || 1000 * 60 * 5, // default 5 min
-  respondIfCanReply: (x: string | boolean) => x === true || x === 'true', // default false
-  mainPostOnly: (x: string | boolean) => x === true || x === 'true', // default false
-  calendarViews: (x: string | null) => x || 'month,agendaWeek,agendaDay',
+  respondIfCanReply: (x: string | boolean) => x === true || x === "true", // default false
+  mainPostOnly: (x: string | boolean) => x === true || x === "true", // default false
+  calendarViews: (x: string | null) => x || "month,agendaWeek,agendaDay",
 };
 
 const getSettings = async (): Promise<Settings> => {
-  const { checkingInterval, respondIfCanReply, mainPostOnly, calendarViews } = await getObject('plugin-calendar:settings') || {};
+  const { checkingInterval, respondIfCanReply, mainPostOnly, calendarViews } =
+    (await getObject("plugin-calendar:settings")) || {};
   return {
     checkingInterval: convert.checkingInterval(checkingInterval),
     respondIfCanReply: convert.respondIfCanReply(respondIfCanReply),
@@ -32,18 +29,17 @@ const getSettings = async (): Promise<Settings> => {
   };
 };
 
-const setSettings = (settings: Settings): Promise<void> => setObject('plugin-calendar:settings', settings);
+const setSettings = (settings: Settings): Promise<void> =>
+  setObject("plugin-calendar:settings", settings);
 
-const getSetting = async <K extends keyof Settings>(key: K): Promise<Settings[K]> => {
-  const value = await getObjectField('plugin-calendar:settings', key);
+const getSetting = async <K extends keyof Settings>(
+  key: K
+): Promise<Settings[K]> => {
+  const value = await getObjectField("plugin-calendar:settings", key);
   if (!convert[key]) {
-    throw Error('invalid-data');
+    throw Error("invalid-data");
   }
   return convert[key](value) as Settings[K];
 };
 
-export {
-  getSettings,
-  getSetting,
-  setSettings,
-};
+export { getSettings, getSetting, setSettings };

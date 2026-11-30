@@ -1,6 +1,10 @@
-import validator from 'validator';
-import { getResponsesCount, removeAll as removeAllResponses, ResponsesCount } from './responses';
-import { Repeats } from './repetition';
+import validator from "validator";
+import {
+  getResponsesCount,
+  removeAll as removeAllResponses,
+  ResponsesCount,
+} from "./responses";
+import { Repeats } from "./repetition";
 
 const {
   sortedSetAdd,
@@ -12,58 +16,69 @@ const {
   getObjects,
   exists,
   delete: deleteKey,
-} = (require.main as NodeJS.Module).require('./src/database');
-const { hooks } = (require.main as NodeJS.Module).require('./src/plugins');
-const { getCidsByPids, getCidByPid } = (require.main as NodeJS.Module).require('./src/posts');
+} = require("@nodebb/database");
+const { hooks } = require("@nodebb/plugins");
+const { getCidsByPids, getCidByPid } = require("@nodebb/posts");
 
-const listKey = 'plugins:calendar:events';
+const listKey = "plugins:calendar:events";
 const listByEndKey = `${listKey}:byEnd`;
 
-export type Keys = 'name' | 'allday' | 'startDate' | 'endDate' | 'reminders' | 'location' | 'description' | 'mandatory' | 'repeats';
+export type Keys =
+  | "name"
+  | "allday"
+  | "startDate"
+  | "endDate"
+  | "reminders"
+  | "location"
+  | "description"
+  | "mandatory"
+  | "repeats";
 
 interface Responses {
-  [uid: number]: 'yes' | 'maybe' | 'no',
+  [uid: number]: "yes" | "maybe" | "no";
 }
 
 export interface EventInfo {
-  name: string,
-  startDate: number,
-  endDate: number,
-  reminders: number[],
-  mandatory: boolean,
-  allday: boolean,
-  location: string,
-  description: string,
-  repeats: null | Repeats,
-  day?: string,
-  responses?: Responses,
-  responsesCount?: ResponsesCount,
+  name: string;
+  startDate: number;
+  endDate: number;
+  reminders: number[];
+  mandatory: boolean;
+  allday: boolean;
+  location: string;
+  description: string;
+  repeats: null | Repeats;
+  day?: string;
+  responses?: Responses;
+  responsesCount?: ResponsesCount;
 }
 
 export interface Event extends EventInfo {
-  pid: number,
-  uid: number,
+  pid: number;
+  uid: number;
 }
 
 interface JsonEvent {
-  pid: number | string,
-  uid: number | string,
-  name: string,
-  startDate: number | string,
-  endDate: number | string,
-  reminders: string,
-  mandatory: boolean | string,
-  allday: boolean | string,
-  location: string,
-  description: string,
-  repeats: null | string,
+  pid: number | string;
+  uid: number | string;
+  name: string;
+  startDate: number | string;
+  endDate: number | string;
+  reminders: string;
+  mandatory: boolean | string;
+  allday: boolean | string;
+  location: string;
+  description: string;
+  repeats: null | string;
 }
 
 const reescape = (str: string) => validator.escape(validator.unescape(str));
 
 const saveEvent = async (event: Event): Promise<void> => {
   const objectKey = `${listKey}:pid:${event.pid}`;
-  const endDate = event.repeats ? event.repeats.endDate || 9999999999999 : event.endDate;
+  const endDate = event.repeats
+    ? event.repeats.endDate || 9999999999999
+    : event.endDate;
 
   const eventData: JsonEvent = {
     ...event,
@@ -101,7 +116,7 @@ const restoreEvent = async (data: { post: { pid: number } }): Promise<void> => {
     repeats = null;
   }
 
-  const endDate = repeats ? (repeats.endDate || 9999999999999) : event.endDate;
+  const endDate = repeats ? repeats.endDate || 9999999999999 : event.endDate;
 
   await Promise.all([
     sortedSetAdd(listKey, event.startDate, objectKey),
@@ -111,10 +126,7 @@ const restoreEvent = async (data: { post: { pid: number } }): Promise<void> => {
 
 const purgeEvent = async (data: { post: { pid: number } }): Promise<void> => {
   const objectKey = `${listKey}:pid:${data.post.pid}`;
-  await Promise.all([
-    deleteKey(objectKey),
-    removeAllResponses(data.post.pid),
-  ]);
+  await Promise.all([deleteKey(objectKey), removeAllResponses(data.post.pid)]);
 };
 
 const fixEvent = (event: JsonEvent): Event => {
@@ -139,20 +151,23 @@ const fixEvent = (event: JsonEvent): Event => {
     reminders,
     startDate: parseInt(event.startDate.toString(), 10),
     endDate: parseInt(event.endDate.toString(), 10),
-    mandatory: event.mandatory === true || event.mandatory === 'true',
-    allday: event.allday === true || event.allday === 'true',
+    mandatory: event.mandatory === true || event.mandatory === "true",
+    allday: event.allday === true || event.allday === "true",
   };
 };
 
 export interface EventWithCid extends Event {
-  cid: number,
+  cid: number;
 }
 
 export interface EventWithDeleted extends EventWithCid {
-  topicDeleted: boolean,
+  topicDeleted: boolean;
 }
 
-const getEventsByDate = async (startDate: number, endDate: number): Promise<EventWithCid[]> => {
+const getEventsByDate = async (
+  startDate: number,
+  endDate: number
+): Promise<EventWithCid[]> => {
   // may be possible eventually
   // except I need to do the intersection, not the union, of the sets
   // and I want events whose start date could be before the month starts
@@ -173,11 +188,11 @@ const getEventsByDate = async (startDate: number, endDate: number): Promise<Even
   ]);
   // filter to events that only start before the endDate and end after the startDate
   const byEndSet = new Set(byEnd);
-  const keys = byStart.filter(x => byEndSet.has(x));
+  const keys = byStart.filter((x) => byEndSet.has(x));
 
   const events: JsonEvent[] = (await getObjects(keys)).filter(Boolean);
   const fixedEvents = events.map(fixEvent);
-  const pids = fixedEvents.map(event => event.pid);
+  const pids = fixedEvents.map((event) => event.pid);
   const [cids, responsesCount] = await Promise.all([
     getCidsByPids(pids),
     getResponsesCount(pids),
@@ -212,18 +227,25 @@ const getEvent = async (pid: number): Promise<EventWithCid> => {
 
 // heads up, this method does not provide `responsesCount` to minimize db calls
 const getEventsEndingAfter = async (endDate: number): Promise<Event[]> => {
-  const keys = await getSortedSetRangeByScore(listByEndKey, 0, -1, endDate, +Infinity);
+  const keys = await getSortedSetRangeByScore(
+    listByEndKey,
+    0,
+    -1,
+    endDate,
+    +Infinity
+  );
   const events = (await getObjects(keys)).filter(Boolean);
 
   return events.map(fixEvent);
 };
 
-const eventExists = (pid: number): Promise<boolean> => exists(`${listKey}:pid:${pid}`);
+const eventExists = (pid: number): Promise<boolean> =>
+  exists(`${listKey}:pid:${pid}`);
 
 const escapeEvent = async <T extends Event>(event: T): Promise<T> => {
   const [location, description] = await Promise.all([
-    hooks.fire('filter:parse.raw', event.location || ''),
-    hooks.fire('filter:parse.raw', event.description || ''),
+    hooks.fire("filter:parse.raw", event.location || ""),
+    hooks.fire("filter:parse.raw", event.description || ""),
   ]);
 
   return {
