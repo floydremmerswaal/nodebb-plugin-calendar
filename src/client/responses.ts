@@ -181,9 +181,18 @@ const loadLists = async (container: HTMLElement): Promise<boolean> => {
     return false;
   }
 
+  // ACP setting (config.calendar, see clientConfig on the server)
+  const names = (config as { calendar?: { responsesDisplay?: string } }).calendar?.responsesDisplay === 'names';
+  const byName = (a: { displayname?: string }, b: { displayname?: string }) => (a.displayname || '')
+    .localeCompare(b.displayname || '', undefined, { sensitivity: 'base' });
+
   const html = await Promise.all(responseValues.map(responseType => render(
     'partials/calendar/event/response-list',
-    { responseType, users: responses[responseType] }
+    {
+      responseType,
+      names,
+      users: names ? [...responses[responseType]].sort(byName) : responses[responseType],
+    }
   ).then(rendered => translate(rendered))));
 
   responseValues.forEach((type, i) => {

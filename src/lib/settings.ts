@@ -13,6 +13,8 @@ export interface Settings {
   dateInTitle: boolean;
   // IANA time zone used for that date
   dateInTitleTimeZone: string;
+  // how response lists show users: profile pictures or a list of names
+  responsesDisplay: "avatars" | "names";
 }
 
 // Stored via core's settings module (hash `settings:calendar`), which the ACP page
@@ -43,6 +45,7 @@ const convert = {
     (typeof x === "string" && x.trim()) || "dayGridMonth,timeGridWeek,timeGridDay",
   dateInTitle: bool, // default false
   dateInTitleTimeZone: (x: unknown) => validTimeZone(x) || "Europe/Amsterdam",
+  responsesDisplay: (x: unknown): "avatars" | "names" => (x === "names" ? "names" : "avatars"),
 };
 
 const getSettings = async (): Promise<Settings> => {
@@ -54,6 +57,7 @@ const getSettings = async (): Promise<Settings> => {
     calendarViews: convert.calendarViews(raw.calendarViews),
     dateInTitle: convert.dateInTitle(raw.dateInTitle),
     dateInTitleTimeZone: convert.dateInTitleTimeZone(raw.dateInTitleTimeZone),
+    responsesDisplay: convert.responsesDisplay(raw.responsesDisplay),
   };
 };
 

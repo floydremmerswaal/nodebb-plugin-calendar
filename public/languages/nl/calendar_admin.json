@@ -26,5 +26,8 @@
   "date_in_title": "Voeg de datum en locatie van de activiteit toe aan de titel van het topic, bijv. \"Borrel (Vrijdag 4-12-2026 @ Sociëteit)\"",
   "date_in_title_help": "Wordt toegepast bij het aanmaken van een topic en bij het bewerken van het eerste bericht. Vervangt de losse plugin nodebb-plugin-dateintitle; schakel die plugin uit.",
   "date_in_title_timezone": "Tijdzone voor die datum (IANA-naam)",
-  "date_in_title_header": "Datum in titel"
+  "date_in_title_header": "Datum in titel",
+  "responses_display": "Toon wie zich heeft aangemeld als",
+  "responses_display_avatars": "Profielfoto's",
+  "responses_display_names": "Een lijst met namen"
 }

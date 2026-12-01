@@ -71,6 +71,10 @@
     {
       "hook": "filter:topic.edit",
       "method": "topicEdit"
+    },
+    {
+      "hook": "filter:config.get",
+      "method": "clientConfig"
     }
   ],
   "templates": "public/templates",

@@ -23,6 +23,14 @@
 					</div>
 
 					<div class="mb-3">
+						<label class="form-label" for="responsesDisplay">{{tx("calendar_admin:responses_display")}}</label>
+						<select class="form-select" id="responsesDisplay" name="responsesDisplay">
+							<option value="avatars">{{tx("calendar_admin:responses_display_avatars")}}</option>
+							<option value="names">{{tx("calendar_admin:responses_display_names")}}</option>
+						</select>
+					</div>
+
+					<div class="mb-3">
 						<label class="form-label" for="calendarViews">{{tx("calendar_admin:calendar_views")}}</label>
 						<input type="text" class="form-control" id="calendarViews" name="calendarViews" placeholder="dayGridMonth,timeGridWeek,timeGridDay">
 						<p class="form-text">

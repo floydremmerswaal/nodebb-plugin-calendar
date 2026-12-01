@@ -54,6 +54,14 @@ const composerFormatting: filter__composer_formatting = async (data) => {
   return data;
 };
 
+// Client-side settings, available as config.calendar in the browser.
+const clientConfig = async (config: Record<string, unknown>) => {
+  config.calendar = {
+    responsesDisplay: await getSetting("responsesDisplay"),
+  };
+  return config;
+};
+
 /* eslint-disable no-param-reassign */
 const sanitizeConfig: filter__sanitize_config = async (config) => {
   config.allowedTags.push("input");
@@ -90,6 +98,7 @@ export {
   privilegesInit,
   topicCreate,
   topicEdit,
+  clientConfig,
   composerFormatting,
   sanitizeConfig,
   postDelete,

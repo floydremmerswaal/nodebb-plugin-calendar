@@ -88,3 +88,10 @@
     display: flex; // also suppresses Harmony's list markers inside post content
   }
 }
+
+// "List of names" display for response lists: comma-separated, wrapping
+.plugin-calendar-event .plugin-calendar-response-name {
+  &:not(:last-child)::after {
+    content: ",";
+  }
+}
