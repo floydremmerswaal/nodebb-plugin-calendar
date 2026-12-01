@@ -15,6 +15,10 @@
     </div>
 
     <div class="plugin-calendar-event-responses-lists d-flex flex-column gap-1" data-loaded="false">
+      <div class="plugin-calendar-event-responses-sort btn-group btn-group-sm align-self-start d-none" role="group" title="[[calendar:sort_label]]">
+        <button type="button" class="btn btn-outline-secondary" data-sort="alpha">[[calendar:sort_alpha]]</button>
+        <button type="button" class="btn btn-outline-secondary" data-sort="time">[[calendar:sort_time]]</button>
+      </div>
       <button class="plugin-calendar-event-responses-toggle btn btn-sm btn-link text-reset text-decoration-none px-0 align-self-start" data-type="yes" type="button" aria-expanded="false">
         <i class="fa fa-fw fa-chevron-down" aria-hidden="true"></i>
         [[calendar:response_yes]]

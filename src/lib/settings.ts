@@ -15,6 +15,8 @@ export interface Settings {
   dateInTitleTimeZone: string;
   // how response lists show users: profile pictures or a list of names
   responsesDisplay: "avatars" | "names";
+  // default order of response lists (viewers can switch in the card)
+  responsesSort: "alpha" | "time";
 }
 
 // Stored via core's settings module (hash `settings:calendar`), which the ACP page
@@ -46,6 +48,7 @@ const convert = {
   dateInTitle: bool, // default false
   dateInTitleTimeZone: (x: unknown) => validTimeZone(x) || "Europe/Amsterdam",
   responsesDisplay: (x: unknown): "avatars" | "names" => (x === "names" ? "names" : "avatars"),
+  responsesSort: (x: unknown): "alpha" | "time" => (x === "time" ? "time" : "alpha"),
 };
 
 const getSettings = async (): Promise<Settings> => {
@@ -58,6 +61,7 @@ const getSettings = async (): Promise<Settings> => {
     dateInTitle: convert.dateInTitle(raw.dateInTitle),
     dateInTitleTimeZone: convert.dateInTitleTimeZone(raw.dateInTitleTimeZone),
     responsesDisplay: convert.responsesDisplay(raw.responsesDisplay),
+    responsesSort: convert.responsesSort(raw.responsesSort),
   };
 };
 

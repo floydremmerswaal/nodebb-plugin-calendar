@@ -86,6 +86,40 @@ const formatWhen = (timestamp: number): string => {
   }
 };
 
+type SortMode = 'alpha' | 'time';
+type CalendarConfig = { responsesDisplay?: string, responsesSort?: string };
+const calendarConfig = (): CalendarConfig => (config as { calendar?: CalendarConfig }).calendar || {};
+
+// The viewer's choice is remembered in their browser; the ACP setting is the default.
+const SORT_STORAGE_KEY = 'plugin-calendar:responsesSort';
+const getSortMode = (): SortMode => {
+  let stored: string | null = null;
+  try {
+    stored = window.localStorage.getItem(SORT_STORAGE_KEY);
+  } catch (e) {
+    // storage unavailable (private mode, blocked site data)
+  }
+  const mode = stored || calendarConfig().responsesSort;
+  return mode === 'time' ? 'time' : 'alpha';
+};
+const setSortMode = (mode: SortMode) => {
+  try {
+    window.localStorage.setItem(SORT_STORAGE_KEY, mode);
+  } catch (e) {
+    // ignore
+  }
+};
+
+type Sortable = { displayname?: string, respondedAt?: number | null };
+const byName = (a: Sortable, b: Sortable) => (a.displayname || '')
+  .localeCompare(b.displayname || '', undefined, { sensitivity: 'base' });
+// First come first: responses from before the history existed (no time) come first.
+const byTime = (a: Sortable, b: Sortable) => {
+  const ta = a.respondedAt ?? -Infinity;
+  const tb = b.respondedAt ?? -Infinity;
+  return ta === tb ? byName(a, b) : ta - tb;
+};
+
 const historyList = (container: HTMLElement) => container.querySelector<HTMLElement>('.plugin-calendar-event-responses-history-list');
 
 const loadHistory = async (container: HTMLElement): Promise<void> => {
@@ -182,18 +216,31 @@ const loadLists = async (container: HTMLElement): Promise<boolean> => {
   }
 
   // ACP setting (config.calendar, see clientConfig on the server)
-  const names = (config as { calendar?: { responsesDisplay?: string } }).calendar?.responsesDisplay === 'names';
-  const byName = (a: { displayname?: string }, b: { displayname?: string }) => (a.displayname || '')
-    .localeCompare(b.displayname || '', undefined, { sensitivity: 'base' });
+  const names = calendarConfig().responsesDisplay === 'names';
+  const sort = getSortMode();
+  const compare = sort === 'time' ? byTime : byName;
 
   const html = await Promise.all(responseValues.map(responseType => render(
     'partials/calendar/event/response-list',
     {
       responseType,
       names,
-      users: names ? [...responses[responseType]].sort(byName) : responses[responseType],
+      users: [...responses[responseType]].sort(compare).map(user => ({
+        ...user,
+        respondedAtText: user.respondedAt ? formatWhen(user.respondedAt) : '',
+      })),
     }
   ).then(rendered => translate(rendered))));
+
+  const sortGroup = lists.querySelector<HTMLElement>('.plugin-calendar-event-responses-sort');
+  if (sortGroup) {
+    sortGroup.classList.remove('d-none');
+    sortGroup.querySelectorAll<HTMLElement>('[data-sort]').forEach((btn) => {
+      const active = btn.dataset.sort === sort;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-pressed', String(active));
+    });
+  }
 
   responseValues.forEach((type, i) => {
     const ul = lists.querySelector<HTMLElement>(`.plugin-calendar-event-responses-list-${type}`);
@@ -334,6 +381,19 @@ export const initialize = (): void => {
     if (responseButton) {
       e.preventDefault();
       onResponseClick(responseButton);
+      return;
+    }
+    const sortButton = target.closest<HTMLElement>('.plugin-calendar-event-responses-sort [data-sort]');
+    if (sortButton) {
+      e.preventDefault();
+      setSortMode(sortButton.dataset.sort === 'time' ? 'time' : 'alpha');
+      // re-render every loaded list on the page in the new order
+      document.querySelectorAll<HTMLElement>('.plugin-calendar-event-responses-lists[data-loaded="true"]').forEach((lists) => {
+        const container = lists.closest<HTMLElement>('.plugin-calendar-event-responses');
+        if (container) {
+          loadLists(container).catch(reportError);
+        }
+      });
       return;
     }
     const historyToggle = target.closest<HTMLElement>('.plugin-calendar-event-responses-history-toggle');

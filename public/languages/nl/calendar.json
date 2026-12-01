@@ -55,5 +55,8 @@
   "repeat_no_days": "Kies minstens één dag van de week",
   "event_delete_cancelled": "Het bericht is niet opgeslagen omdat het verwijderen van de activiteit is geannuleerd",
   "response_history": "Geschiedenis aanmeldingen",
-  "response_history_empty": "Nog geen wijzigingen"
+  "response_history_empty": "Nog geen wijzigingen",
+  "sort_label": "Aanmeldingen sorteren",
+  "sort_alpha": "A–Z",
+  "sort_time": "Tijd"
 }

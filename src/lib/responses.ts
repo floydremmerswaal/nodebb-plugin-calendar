@@ -190,8 +190,33 @@ interface User {
   "icon:text": string;
 }
 
+// respondedAt: when the user changed to this response (from the response history);
+// null for responses given before history was recorded.
+export type RespondedUser = User & { respondedAt: number | null };
+
 export type ResponseCollection = {
-  [R in Response]: User[];
+  [R in Response]: RespondedUser[];
+};
+
+// uid -> timestamp of that user's latest change, if it was to `value`
+const respondedAtMap = async (
+  pid: number,
+  day?: string
+): Promise<Map<string, { to: Response; timestamp: number }>> => {
+  const raw: string[] = await getSortedSetRevRange(historyKey(pid, day), 0, -1);
+  const latest = new Map<string, { to: Response; timestamp: number }>();
+  raw.forEach((member) => {
+    try {
+      const entry = JSON.parse(member) as ResponseHistoryEntry;
+      const key = String(entry.uid);
+      if (!latest.has(key)) {
+        latest.set(key, { to: entry.to, timestamp: entry.timestamp });
+      }
+    } catch (e) {
+      // ignore malformed entries
+    }
+  });
+  return latest;
 };
 
 const getAll = async (
@@ -204,6 +229,7 @@ const getAll = async (
     pid: 0,
   }
 ): Promise<ResponseCollection> => {
+  checkDay(day);
   if (!(await canViewPost(pid, uid))) {
     throw Error("[[error:no-privileges]]");
   }
@@ -228,15 +254,26 @@ const getAll = async (
     "icon:text",
   ];
 
-  const [yes, maybe, no] = await Promise.all(
-    responseUids.map((uids) => getUsersFields(uids, userFields))
-  );
+  const [users, latest] = await Promise.all([
+    Promise.all(
+      responseUids.map((uids) => getUsersFields(uids, userFields) as Promise<User[]>)
+    ),
+    respondedAtMap(pid, day),
+  ]);
+  const withTime = (list: User[] = [], value: Response): RespondedUser[] =>
+    list.map((user) => {
+      const change = latest.get(String(user.uid));
+      return {
+        ...user,
+        respondedAt: change && change.to === value ? change.timestamp : null,
+      };
+    });
 
-  return {
-    yes,
-    maybe,
-    no,
-  };
+  const collection = {} as ResponseCollection;
+  selection.forEach((value, i) => {
+    collection[value] = withTime(users[i], value);
+  });
+  return collection;
 };
 
 export interface ResponseHistoryItem extends ResponseHistoryEntry {

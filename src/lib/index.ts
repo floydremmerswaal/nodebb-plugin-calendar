@@ -58,6 +58,7 @@ const composerFormatting: filter__composer_formatting = async (data) => {
 const clientConfig = async (config: Record<string, unknown>) => {
   config.calendar = {
     responsesDisplay: await getSetting("responsesDisplay"),
+    responsesSort: await getSetting("responsesSort"),
   };
   return config;
 };

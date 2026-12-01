@@ -31,6 +31,15 @@
 					</div>
 
 					<div class="mb-3">
+						<label class="form-label" for="responsesSort">{{tx("calendar_admin:responses_sort")}}</label>
+						<select class="form-select" id="responsesSort" name="responsesSort">
+							<option value="alpha">{{tx("calendar_admin:responses_sort_alpha")}}</option>
+							<option value="time">{{tx("calendar_admin:responses_sort_time")}}</option>
+						</select>
+						<p class="form-text">{{tx("calendar_admin:responses_sort_help")}}</p>
+					</div>
+
+					<div class="mb-3">
 						<label class="form-label" for="calendarViews">{{tx("calendar_admin:calendar_views")}}</label>
 						<input type="text" class="form-control" id="calendarViews" name="calendarViews" placeholder="dayGridMonth,timeGridWeek,timeGridDay">
 						<p class="form-text">

@@ -29,5 +29,9 @@
   "date_in_title_header": "Date in title",
   "responses_display": "Show who responded as",
   "responses_display_avatars": "Profile pictures",
-  "responses_display_names": "A list of names"
+  "responses_display_names": "A list of names",
+  "responses_sort": "Default order of who responded",
+  "responses_sort_alpha": "Alphabetical",
+  "responses_sort_time": "By time of response (first first)",
+  "responses_sort_help": "Viewers can switch the order in the event; their choice is remembered in their browser. Responses from before the response history existed have no time and are listed first."
 }

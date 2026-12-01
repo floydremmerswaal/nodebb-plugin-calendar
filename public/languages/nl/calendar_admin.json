@@ -29,5 +29,9 @@
   "date_in_title_header": "Datum in titel",
   "responses_display": "Toon wie zich heeft aangemeld als",
   "responses_display_avatars": "Profielfoto's",
-  "responses_display_names": "Een lijst met namen"
+  "responses_display_names": "Een lijst met namen",
+  "responses_sort": "Standaardvolgorde van aanmeldingen",
+  "responses_sort_alpha": "Alfabetisch",
+  "responses_sort_time": "Op tijdstip van aanmelden (eerste eerst)",
+  "responses_sort_help": "Bezoekers kunnen de volgorde in de activiteit omzetten; hun keuze wordt in hun browser onthouden. Aanmeldingen van vóór de aanmeldgeschiedenis hebben geen tijdstip en staan bovenaan."
 }
