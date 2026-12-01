@@ -25,8 +25,8 @@
 					<div class="mb-3">
 						<label class="form-label" for="responsesDisplay">{{tx("calendar_admin:responses_display")}}</label>
 						<select class="form-select" id="responsesDisplay" name="responsesDisplay">
-							<option value="avatars">{{tx("calendar_admin:responses_display_avatars")}}</option>
 							<option value="names">{{tx("calendar_admin:responses_display_names")}}</option>
+							<option value="avatars">{{tx("calendar_admin:responses_display_avatars")}}</option>
 						</select>
 					</div>
 

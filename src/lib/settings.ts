@@ -47,7 +47,7 @@ const convert = {
     (typeof x === "string" && x.trim()) || "dayGridMonth,timeGridWeek,timeGridDay",
   dateInTitle: bool, // default false
   dateInTitleTimeZone: (x: unknown) => validTimeZone(x) || "Europe/Amsterdam",
-  responsesDisplay: (x: unknown): "avatars" | "names" => (x === "names" ? "names" : "avatars"),
+  responsesDisplay: (x: unknown): "avatars" | "names" => (x === "avatars" ? "avatars" : "names"),
   responsesSort: (x: unknown): "alpha" | "time" => (x === "time" ? "time" : "alpha"),
 };
 
