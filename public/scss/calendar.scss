@@ -93,3 +93,20 @@
   border: 0;
   border-radius: 0;
 }
+
+// Stay within narrow screens: long unbroken titles must wrap instead of widening
+// the list table (which caused horizontal scrolling on phones).
+#calendar {
+  max-width: 100%;
+  min-width: 0;
+
+  .fc-list-table {
+    table-layout: auto;
+    width: 100%;
+  }
+
+  .fc-list-event-title,
+  .fc-event-title {
+    overflow-wrap: anywhere;
+  }
+}
