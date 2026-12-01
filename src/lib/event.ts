@@ -64,12 +64,12 @@ interface JsonEvent {
   name: string;
   startDate: number | string;
   endDate: number | string;
-  reminders: string;
+  reminders: string | number[];
   mandatory: boolean | string;
   allday: boolean | string;
   location: string;
   description: string;
-  repeats: null | string;
+  repeats: null | string | Repeats;
 }
 
 const reescape = (str: string) => validator.escape(validator.unescape(str));
@@ -102,34 +102,6 @@ const deleteEvent = async (data: { post: { pid: number } }): Promise<void> => {
   ]);
 };
 
-const restoreEvent = async (data: { post: { pid: number } }): Promise<void> => {
-  const objectKey = `${listKey}:pid:${data.post.pid}`;
-  const event: JsonEvent = await getObject(objectKey);
-
-  if (!event) {
-    return;
-  }
-
-  let repeats;
-  try {
-    repeats = event.repeats && JSON.parse(event.repeats);
-  } catch (e) {
-    repeats = null;
-  }
-
-  const endDate = repeats ? repeats.endDate || 9999999999999 : event.endDate;
-
-  await Promise.all([
-    sortedSetAdd(listKey, event.startDate, objectKey),
-    sortedSetAdd(listByEndKey, endDate, objectKey),
-  ]);
-};
-
-const purgeEvent = async (data: { post: { pid: number } }): Promise<void> => {
-  const objectKey = `${listKey}:pid:${data.post.pid}`;
-  await Promise.all([deleteKey(objectKey), removeAllResponses(data.post.pid)]);
-};
-
 // Events saved by old plugin versions (before ~2020) hold reminders/repeats as stored
 // objects instead of JSON strings.
 const fromJson = <T>(value: unknown, fallback: T): T => {
@@ -143,13 +115,30 @@ const fromJson = <T>(value: unknown, fallback: T): T => {
   }
 };
 
-const fixEvent = (event: JsonEvent): Event => {
-  let repeats;
-  try {
-    repeats = event.repeats && JSON.parse(event.repeats);
-  } catch (e) {
-    repeats = null;
+const restoreEvent = async (data: { post: { pid: number } }): Promise<void> => {
+  const objectKey = `${listKey}:pid:${data.post.pid}`;
+  const event: JsonEvent = await getObject(objectKey);
+
+  if (!event) {
+    return;
   }
+
+  const repeats = fromJson<Repeats | null>(event.repeats, null);
+  const endDate = repeats ? repeats.endDate || 9999999999999 : event.endDate;
+
+  await Promise.all([
+    sortedSetAdd(listKey, event.startDate, objectKey),
+    sortedSetAdd(listByEndKey, endDate, objectKey),
+  ]);
+};
+
+const purgeEvent = async (data: { post: { pid: number } }): Promise<void> => {
+  const objectKey = `${listKey}:pid:${data.post.pid}`;
+  await Promise.all([deleteKey(objectKey), removeAllResponses(data.post.pid)]);
+};
+
+const fixEvent = (event: JsonEvent): Event => {
+  const repeats = fromJson<Repeats | null>(event.repeats, null);
   const reminders = fromJson<number[]>(event.reminders, []);
 
   return {

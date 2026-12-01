@@ -34,6 +34,8 @@ Current alpha/beta version can be installed by doing the following:
  - NodeBB 4.16.x on a MongoDB database created by NodeBB 2: `./nodebb upgrade` aborts on an
    index conflict (MongoDB error 86 for `expireAt`). Before upgrading, run in the mongo shell
    `db.objects.dropIndex('expireAt_1')`; the upgrade recreates the index.
+- Terra F only: after the upgrade, run `mongosh nodebb dev/terra-repeats-2017.mongosh.js` to give
+  three weekly 2017 events (stored in a pre-2020 format, now read again) an end date.
  - Tested: a NodeBB 2.8.20 + plugin 1.3.0 database (events of every kind, per-day responses
    of repeating events, settings, category privileges) upgraded to NodeBB 4.16.9 with this
    fork; everything carried over.
