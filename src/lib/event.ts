@@ -130,6 +130,19 @@ const purgeEvent = async (data: { post: { pid: number } }): Promise<void> => {
   await Promise.all([deleteKey(objectKey), removeAllResponses(data.post.pid)]);
 };
 
+// Events saved by old plugin versions (before ~2020) hold reminders/repeats as stored
+// objects instead of JSON strings.
+const fromJson = <T>(value: unknown, fallback: T): T => {
+  if (value && typeof value === "object") {
+    return value as T;
+  }
+  try {
+    return typeof value === "string" ? JSON.parse(value) : fallback;
+  } catch (e) {
+    return fallback;
+  }
+};
+
 const fixEvent = (event: JsonEvent): Event => {
   let repeats;
   try {
@@ -137,12 +150,7 @@ const fixEvent = (event: JsonEvent): Event => {
   } catch (e) {
     repeats = null;
   }
-  let reminders;
-  try {
-    reminders = JSON.parse(event.reminders);
-  } catch (e) {
-    reminders = [];
-  }
+  const reminders = fromJson<number[]>(event.reminders, []);
 
   return {
     ...event,

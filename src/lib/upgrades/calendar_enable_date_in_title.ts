@@ -13,6 +13,8 @@ module.exports = {
     );
     if (wasActive) {
       await meta.settings.setOne("calendar", "dateInTitle", "on");
+      // Both would append a date to new titles; this feature replaces the old plugin.
+      await db.sortedSetRemove("plugins:active", "nodebb-plugin-dateintitle");
     }
   },
 };

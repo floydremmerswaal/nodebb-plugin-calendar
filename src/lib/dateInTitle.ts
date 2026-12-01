@@ -24,9 +24,12 @@ const WEEKDAYS_NL = [
   "Zaterdag",
 ];
 
-// Matches a suffix previously added by this feature (or the old plugin).
+// Matches a suffix added by this feature or by the old dateintitle plugin, including
+// the variants found in production titles: lowercase weekday, "@" without a space,
+// brackets inside the location, 2-digit years, or no location at all.
 const suffixRegExp = new RegExp(
-  ` \\((?:${WEEKDAYS_NL.join("|")}) \\d{1,2}-\\d{1,2}-\\d{4} @ [^()]*\\)$`
+  ` \\((?:${WEEKDAYS_NL.join("|")}) \\d{1,2}-\\d{1,2}-\\d{2,4}(?: ?@.*)?\\)$`,
+  "i"
 );
 
 export const stripSuffix = (title: string): string =>
@@ -125,7 +128,9 @@ export const topicCreate = async (data: TopicHookData): Promise<TopicHookData> =
 
 // Fired when the main post is edited; topic.title is only set if a title was sent.
 export const topicEdit = async (data: TopicHookData): Promise<TopicHookData> => {
-  if (!data.topic.title) {
+  // Only refresh titles that already carry a date: existing event topics without
+  // one (e.g. from before the old plugin was installed) keep their title.
+  if (!data.topic.title || stripSuffix(data.topic.title) === data.topic.title) {
     return data;
   }
   // data.uid is the editor (topic.uid is the original author), as in postSave
