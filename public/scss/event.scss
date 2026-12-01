@@ -95,3 +95,15 @@
     content: ",";
   }
 }
+
+// Neutral outline buttons (the "maybe" response, sort toggle, modal cancel/close):
+// some skins (e.g. Darkly) have a dark $secondary, which makes outline-secondary
+// text invisible on a dark background. Use the page text colour until active.
+.plugin-calendar-event,
+#plugin-calendar-event-editor,
+#plugin-calendar-cal-event-display {
+  .btn-outline-secondary:not(.active):not(:hover):not(:active) {
+    color: var(--bs-body-color);
+    border-color: var(--bs-border-color);
+  }
+}
