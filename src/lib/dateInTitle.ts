@@ -10,6 +10,7 @@ import validateEvent from "./validateEvent";
 import { privilegeNames } from "./privileges";
 
 const privileges = (require.main as NodeJS.Module).require("./src/privileges");
+const slugify = (require.main as NodeJS.Module).require("./src/slugify");
 
 const MAX_LOCATION_LENGTH = 40;
 
@@ -102,7 +103,7 @@ const titleWithDate = async (
 };
 
 interface TopicHookData {
-  topic: { title?: string; cid?: number | string; uid?: number | string };
+  topic: { title?: string; slug?: string; tid?: number | string; cid?: number | string; uid?: number | string };
   data: { title?: string; content?: string; cid?: number | string; uid?: number | string };
 }
 
@@ -136,6 +137,11 @@ export const topicEdit = async (data: TopicHookData): Promise<TopicHookData> => 
   );
   if (title !== null) {
     data.topic.title = title;
+    // core derives the slug from the title as sent (with the old date); keep it
+    // based on the title without date, as on create, so links stay stable
+    if (data.topic.tid && data.topic.slug) {
+      data.topic.slug = `${data.topic.tid}/${slugify(stripSuffix(title)) || "topic"}`;
+    }
   }
   return data;
 };

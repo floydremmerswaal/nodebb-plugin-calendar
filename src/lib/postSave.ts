@@ -43,13 +43,18 @@ const postSave: filter__post_save = async (data) => {
     return data;
   }
 
-  const invalid = () => {
+  const invalid = async () => {
     post.content = post.content.replace(/\[(\/?)event\]/g, "[$1event-invalid]");
+    // An edit that makes an existing event invalid must also take it off the
+    // calendar (upstream left the stale event in the DB).
+    if (pid && (await eventExists(pid))) {
+      await deleteEvent({ post: { pid } });
+    }
     return data;
   };
 
   if (!eventInfo) {
-    return invalid();
+    return await invalid();
   }
 
   const [failed, failures] = validateEvent(eventInfo);
@@ -67,20 +72,20 @@ const postSave: filter__post_save = async (data) => {
       `[plugin-calendar] Event (pid:${pid}) validation failed: `,
       obj
     );
-    return invalid();
+    return await invalid();
   }
 
   const main = post.isMain || data.data.isMain || (await isMainPost(pid, tid));
   if (!main && (await getSetting("mainPostOnly"))) {
-    return invalid();
+    return await invalid();
   }
 
   if (!(await canPostEvent(tid, uid))) {
-    return invalid();
+    return await invalid();
   }
 
   if (eventInfo.mandatory && !(await canPostMandatoryEvent(tid, uid))) {
-    return invalid();
+    return await invalid();
   }
 
   let event: Event = {

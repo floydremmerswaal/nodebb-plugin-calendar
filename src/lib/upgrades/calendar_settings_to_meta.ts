@@ -41,6 +41,9 @@ module.exports = {
     if (Object.keys(merged).length) {
       await meta.settings.set("calendar", merged);
     }
+    if (old) {
+      await db.delete("plugin-calendar:settings");
+    }
   },
 };
 

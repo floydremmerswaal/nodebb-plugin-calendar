@@ -15,6 +15,11 @@ require(['hooks'], function (hooks) {
 		'action:calendar.event.display',
 	].forEach(function (hook) { hooks.on(hook, onPostsChanged); });
 
+	// "date in title" may have changed the title of an edited main post
+	hooks.on('action:posts.edited', function (data) {
+		require(['calendar/event'], function (m) { m.refreshTopicTitle(data); });
+	});
+
 	hooks.on('action:composer.enhanced', function (data) {
 		require(['calendar/composer'], function (m) { m.enhance(data); });
 	});

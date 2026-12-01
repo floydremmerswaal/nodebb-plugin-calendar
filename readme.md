@@ -28,6 +28,15 @@ Current alpha/beta version can be installed by doing the following:
    if that plugin was active; deactivate and uninstall the old plugin, or titles get the
    date twice.
  - Response history starts with this version; earlier changes were never recorded.
+ - This fork is not on npm: install it from git or a tarball
+   (`npm install github:<user>/nodebb-plugin-calendar#<tag>`), and run `./nodebb upgrade -s`
+   (schema only). A full `./nodebb upgrade` would try to reinstall the plugin from npm.
+ - NodeBB 4.16.x on a MongoDB database created by NodeBB 2: `./nodebb upgrade` aborts on an
+   index conflict (MongoDB error 86 for `expireAt`). Before upgrading, run in the mongo shell
+   `db.objects.dropIndex('expireAt_1')`; the upgrade recreates the index.
+ - Tested: a NodeBB 2.8.20 + plugin 1.3.0 database (events of every kind, per-day responses
+   of repeating events, settings, category privileges) upgraded to NodeBB 4.16.9 with this
+   fork; everything carried over.
 
 ## Configuration
 Before do anything with the Calendar, make sure you have the correct settings set up in the ACP plugin settings page. Also, configure permissions for who can post events in the category management section of the ACP.
