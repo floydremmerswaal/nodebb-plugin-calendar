@@ -6,6 +6,12 @@
 
 import { parse } from "./parse";
 import { getSettings } from "./settings";
+import validateEvent from "./validateEvent";
+import { privilegeNames } from "./privileges";
+
+const privileges = (require.main as NodeJS.Module).require("./src/privileges");
+
+const MAX_LOCATION_LENGTH = 40;
 
 const WEEKDAYS_NL = [
   "Zondag",
@@ -53,20 +59,41 @@ export const makeSuffix = (
 ): string => {
   const { weekday, day, month, year } = datePartsIn(startDate, timeZone);
   // Titles are plain text; keep the location to one short line.
-  const where = location.replace(/\s+/g, " ").replace(/[()]/g, "").trim() || "TBD";
+  let where = location.replace(/\s+/g, " ").replace(/[()]/g, "").trim() || "TBD";
+  if (where.length > MAX_LOCATION_LENGTH) {
+    where = `${where.slice(0, MAX_LOCATION_LENGTH - 1).trimEnd()}…`;
+  }
   return ` (${weekday} ${day}-${month}-${year} @ ${where})`;
+};
+
+// Same conditions under which postSave keeps the event (otherwise it is stored as
+// [event-invalid] and not shown): valid, and the user may post events in the category.
+// (These hooks only see main posts, so mainPostOnly doesn't matter here.)
+const eventCounts = async (
+  event: NonNullable<ReturnType<typeof parse>>,
+  cid: number,
+  uid: number
+): Promise<boolean> => {
+  const [failed] = validateEvent(event);
+  if (failed || !cid || !uid) {
+    return false;
+  }
+  return !!(await privileges.categories.can(privilegeNames.canPost, cid, uid));
 };
 
 const titleWithDate = async (
   title: string,
-  content: string
+  content: string,
+  cid: number,
+  uid: number
 ): Promise<string | null> => {
   const { dateInTitle, dateInTitleTimeZone } = await getSettings();
   if (!dateInTitle || typeof title !== "string" || typeof content !== "string") {
     return null;
   }
   const base = stripSuffix(title);
-  const event = parse(content);
+  const parsed = parse(content);
+  const event = parsed && (await eventCounts(parsed, cid, uid)) ? parsed : null;
   if (!event) {
     // Event removed from the main post: drop a stale suffix.
     return base !== title ? base : null;
@@ -75,12 +102,19 @@ const titleWithDate = async (
 };
 
 interface TopicHookData {
-  topic: { title?: string };
-  data: { title?: string; content?: string };
+  topic: { title?: string; cid?: number | string; uid?: number | string };
+  data: { title?: string; content?: string; cid?: number | string; uid?: number | string };
 }
 
+const toInt = (x: unknown) => parseInt(String(x), 10) || 0;
+
 export const topicCreate = async (data: TopicHookData): Promise<TopicHookData> => {
-  const title = await titleWithDate(data.topic.title || "", data.data.content || "");
+  const title = await titleWithDate(
+    data.topic.title || "",
+    data.data.content || "",
+    toInt(data.topic.cid || data.data.cid),
+    toInt(data.data.uid || data.topic.uid)
+  );
   if (title !== null) {
     data.topic.title = title;
     data.data.title = title;
@@ -93,7 +127,13 @@ export const topicEdit = async (data: TopicHookData): Promise<TopicHookData> => 
   if (!data.topic.title) {
     return data;
   }
-  const title = await titleWithDate(data.topic.title, data.data.content || "");
+  // data.uid is the editor (topic.uid is the original author), as in postSave
+  const title = await titleWithDate(
+    data.topic.title,
+    data.data.content || "",
+    toInt(data.topic.cid),
+    toInt(data.data.uid || data.topic.uid)
+  );
   if (title !== null) {
     data.topic.title = title;
   }
