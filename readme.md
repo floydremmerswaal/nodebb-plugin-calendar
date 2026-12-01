@@ -18,6 +18,17 @@ Current alpha/beta version can be installed by doing the following:
     `npm install nodebb-plugin-calendar@latest`
  3. Restart nodebb and activate the plugin
 
+## Upgrading from the 2.x plugin (NodeBB 2) to NodeBB 4
+ - Run `./nodebb upgrade` after installing: it moves the settings to NodeBB's settings
+   store and renames the FullCalendar 3 view names. Event and response data are used as-is.
+ - Run NodeBB with the time zone of your users, e.g. `TZ=Europe/Amsterdam`. Repeating
+   events are expanded in the server's time zone; in a container that defaults to UTC,
+   so weekly events would shift by an hour during summer time.
+ - *Date in title* replaces `nodebb-plugin-dateintitle`. It is switched on automatically
+   if that plugin was active; deactivate and uninstall the old plugin, or titles get the
+   date twice.
+ - Response history starts with this version; earlier changes were never recorded.
+
 ## Configuration
 Before do anything with the Calendar, make sure you have the correct settings set up in the ACP plugin settings page. Also, configure permissions for who can post events in the category management section of the ACP.
 
@@ -28,6 +39,8 @@ Before do anything with the Calendar, make sure you have the correct settings se
  * Response system for easy user responses (yes, maybe, no)
  * Configurable automated reminders for upcoming events using NodeBB's notifications system
  * Centralized calendar interface to view all upcoming events
+ * Response history: who changed their response, from what to what, and when
+ * Optional date and location in the topic title (*Date in title*)
 
 ## How event creation works
  - Open the composer for creating a new topic or replying to a post. If you have permissions to post an event, you'll see a calendar icon in the toolbar. Click it to add an event to the post or edit an existing event.

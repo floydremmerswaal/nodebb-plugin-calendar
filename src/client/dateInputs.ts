@@ -80,10 +80,14 @@ export const dayToLocalDate = (day: string, startDate?: number): string => {
   if (startDate == null || !Number.isFinite(startDate)) {
     return day;
   }
-  const start = new Date(startDate);
-  const utc = Date.parse(`${day}T${pad(start.getUTCHours())}:${pad(start.getUTCMinutes())}:00Z`);
-  if (!Number.isFinite(utc)) {
+  // Occurrences keep the local wall-clock time (the server adds days in its own
+  // time zone), so their UTC time shifts across DST. Rather than guessing the UTC
+  // time, pick the local date (day-1, day or day+1) that localDateToDay maps back
+  // to this key, so both directions always agree.
+  const base = Date.parse(`${day}T12:00:00Z`);
+  if (!Number.isFinite(base)) {
     return day;
   }
-  return toLocalInput(utc, true);
+  const candidates = [0, -1, 1].map(offset => new Date(base + offset * 86400000).toISOString().slice(0, 10));
+  return candidates.find(candidate => localDateToDay(candidate, startDate) === day) || day;
 };

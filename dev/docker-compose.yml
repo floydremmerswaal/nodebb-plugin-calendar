@@ -20,6 +20,7 @@ services:
       - "4567:4567"
     environment:
       CONFIG: /opt/config/config.json # loader.js only reads the config path from this env var
+      TZ: Europe/Amsterdam # repeating events are expanded in the server time zone
       NODEBB_URL: http://localhost:4567
       NODEBB_ADMIN_USERNAME: admin
       NODEBB_ADMIN_PASSWORD: adminadmin

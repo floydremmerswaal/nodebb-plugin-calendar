@@ -94,7 +94,11 @@ const loadHistory = async (container: HTMLElement): Promise<void> => {
   if (!list || !Number.isFinite(pid)) {
     return;
   }
-  const entries = await getHistory(pid, container.dataset.day);
+  const day = container.dataset.day;
+  const entries = await getHistory(pid, day);
+  if (container.dataset.day !== day) {
+    return; // another day was picked meanwhile
+  }
   const html = await render('partials/calendar/event/response-history', {
     entries: entries.map(entry => ({
       ...entry,
@@ -168,7 +172,11 @@ const loadLists = async (container: HTMLElement): Promise<boolean> => {
     return false;
   }
 
-  const responses = await getResponses(pid, container.dataset.day);
+  const day = container.dataset.day;
+  const responses = await getResponses(pid, day);
+  if (container.dataset.day !== day) {
+    return false; // another day was picked meanwhile
+  }
   if (!responses || !responses.yes || !responses.maybe || !responses.no) {
     return false;
   }
@@ -221,7 +229,11 @@ const setupResponses = async (container: HTMLElement): Promise<void> => {
   }
 
   try {
-    const value = await getUserResponse(pid, container.dataset.day);
+    const day = container.dataset.day;
+    const value = await getUserResponse(pid, day);
+    if (container.dataset.day !== day) {
+      return; // another day was picked meanwhile
+    }
     buttons.style.display = '';
     setActiveButton(container, value || 'no');
   } catch (err) {
