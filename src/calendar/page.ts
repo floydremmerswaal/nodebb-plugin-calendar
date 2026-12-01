@@ -282,7 +282,11 @@ export async function init(): Promise<void> {
   });
 
   const data = getAjaxify().data;
-  const views = parseViews(data.calendarViews);
+  // Phones: a month grid is unreadable (titles cut to a few letters, fixed height
+  // with its own scrollbar), so start with the month list and let it grow.
+  const narrow = window.matchMedia('(max-width: 575.98px)').matches;
+  const configured = parseViews(data.calendarViews);
+  const views = narrow ? Array.from(new Set(['listMonth', ...configured])) : configured;
   const lang = getLang();
 
   let onlyYesText = 'Show only "Yes"';
@@ -335,6 +339,7 @@ export async function init(): Promise<void> {
     locale: lang,
     timeZone: 'local',
     initialView: views[0],
+    ...(narrow ? { height: 'auto' } : {}),
     ...(initialEvent ? { initialDate: initialEvent.day || initialEvent.startDate } : {}),
     headerToolbar: {
       left: 'prev,next today',
