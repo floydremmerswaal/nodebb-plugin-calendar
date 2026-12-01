@@ -37,6 +37,45 @@ function shadeColor2(color: string, percent: number) {
 /* eslint-enable */
 
 // eslint-disable-next-line
+// Category colours are picked for small labels; as an event block the text colour
+// can be unreadable on its background (e.g. goldenrod on white). Fall back to black
+// or white, whichever reads best, when the contrast is below 4.5:1.
+const NAMED: Record<string, string> = { white: "#ffffff", black: "#000000" };
+const hexToRgb = (value: string): [number, number, number] | null => {
+  const hex = NAMED[value.toLowerCase()] || value;
+  const m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(hex);
+  if (!m) {
+    return null;
+  }
+  const h = m[1].length === 3 ? m[1].split("").map((c) => c + c).join("") : m[1];
+  return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)) as [number, number, number];
+};
+const luminance = ([r, g, b]: [number, number, number]) => {
+  const f = (v: number) => {
+    const c = v / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+};
+const contrast = (a: number, b: number) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+const readableOn = (bg: string, fg: string): string => {
+  if (!bg) {
+    // the event keeps the skin's primary colour as background, which the category
+    // text colour was never chosen for: keep the default text colour for it
+    return "";
+  }
+  const bgRgb = hexToRgb(bg);
+  if (!bgRgb) {
+    return fg;
+  }
+  const lb = luminance(bgRgb);
+  const fgRgb = fg ? hexToRgb(fg) : null;
+  if (fgRgb && contrast(lb, luminance(fgRgb)) >= 4.5) {
+    return fg;
+  }
+  return contrast(lb, 0) >= contrast(lb, 1) ? "#000000" : "#ffffff";
+};
+
 const controllers = (router: Router, middleware: any): void => {
   // Settings are loaded/saved client-side through core's `settings` module
   // (hash settings:calendar), so the page only needs a title for the header partial.
@@ -72,7 +111,7 @@ const controllers = (router: Router, middleware: any): void => {
     // and time grid events alike), so set them instead of plain properties.
     const style = colors.map(({ cid, bgColor, color }) => {
       const bg = safeColor(bgColor);
-      const fg = safeColor(color);
+      const fg = readableOn(bg, safeColor(color));
       if (!bg && !fg) {
         return "";
       }

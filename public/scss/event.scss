@@ -80,9 +80,11 @@
       font-weight: $font-weight-semibold;
     }
 
-    .plugin-calendar-response-yes { color: var(--bs-success-text-emphasis); }
-    .plugin-calendar-response-maybe { color: var(--bs-secondary-text-emphasis); }
-    .plugin-calendar-response-no { color: var(--bs-danger-text-emphasis); }
+    // The *-text-emphasis variables only adapt in Bootstrap's dark colour mode, not in
+    // Bootswatch dark skins (unreadable there); the base colours read on both.
+    .plugin-calendar-response-yes { color: var(--bs-success); }
+    .plugin-calendar-response-maybe { color: var(--bs-secondary-color); }
+    .plugin-calendar-response-no { color: var(--bs-danger); }
 
     .plugin-calendar-event-responses-preview {
       white-space: nowrap;
