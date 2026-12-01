@@ -1,4 +1,4 @@
-<div class="card card-body bg-body-tertiary p-2 mt-2 d-none" id="plugin-calendar-event-editor-reminder-custom">
+<div class="card card-body p-2 mt-2 d-none" id="plugin-calendar-event-editor-reminder-custom">
   <label class="form-label" for="plugin-calendar-event-editor-reminder-custom-number">[[calendar:reminder_custom_title]]</label>
   <div class="d-flex flex-wrap gap-2 align-items-center">
     <input type="number" min="1" step="1" class="form-control plugin-calendar-event-editor-reminder-custom-number" value="2"
@@ -18,7 +18,7 @@
       <i class="fa fa-check" aria-hidden="true"></i>
       <span class="visually-hidden">[[topic:composer.submit]]</span>
     </button>
-    <button type="button" class="btn btn-light" id="plugin-calendar-event-editor-reminder-custom-cancel" title="[[modules:bootbox.cancel]]">
+    <button type="button" class="btn btn-outline-secondary" id="plugin-calendar-event-editor-reminder-custom-cancel" title="[[modules:bootbox.cancel]]">
       <i class="fa fa-times" aria-hidden="true"></i>
       <span class="visually-hidden">[[modules:bootbox.cancel]]</span>
     </button>

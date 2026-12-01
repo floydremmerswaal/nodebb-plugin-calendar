@@ -16,7 +16,7 @@
         <div class="posts plugin-calendar-cal-event-content">{{eventHTML}}</div>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-light" data-bs-dismiss="modal">{{tx("global:buttons.close")}}</button>
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">{{tx("global:buttons.close")}}</button>
         <a href="{relative_path}/post/{eventData.pid}" class="btn btn-primary plugin-calendar-cal-go-to-post">{{tx("calendar:go_to_post")}}</a>
       </div>
     </div>

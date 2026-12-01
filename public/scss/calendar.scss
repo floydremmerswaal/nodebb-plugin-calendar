@@ -5,14 +5,16 @@
 #calendar {
   --fc-small-font-size: #{$small-font-size};
   --fc-page-bg-color: var(--bs-body-bg);
-  --fc-neutral-bg-color: var(--bs-tertiary-bg);
+  --fc-neutral-bg-color: rgba(var(--bs-body-color-rgb), 0.05);
   --fc-neutral-text-color: var(--bs-secondary-color);
   --fc-border-color: var(--bs-border-color);
 
+  // Bootswatch dark skins (e.g. Darkly) are dark without Bootstrap's dark colour
+  // mode, so --bs-tertiary-bg & co. stay light there. Derive from the text colour.
   --fc-button-text-color: var(--bs-body-color);
-  --fc-button-bg-color: var(--bs-tertiary-bg);
+  --fc-button-bg-color: transparent;
   --fc-button-border-color: var(--bs-border-color);
-  --fc-button-hover-bg-color: var(--bs-secondary-bg);
+  --fc-button-hover-bg-color: rgba(var(--bs-body-color-rgb), 0.08);
   --fc-button-hover-border-color: var(--bs-border-color);
   --fc-button-active-bg-color: var(--bs-primary);
   --fc-button-active-border-color: var(--bs-primary);
@@ -22,15 +24,15 @@
   --fc-event-text-color: #{color-contrast($primary)};
   --fc-event-selected-overlay-color: rgba(var(--bs-body-color-rgb), 0.25);
 
-  --fc-more-link-bg-color: var(--bs-secondary-bg);
+  --fc-more-link-bg-color: rgba(var(--bs-body-color-rgb), 0.1);
   --fc-more-link-text-color: var(--bs-body-color);
 
-  --fc-non-business-color: rgba(var(--bs-secondary-bg-rgb), 0.3);
+  --fc-non-business-color: rgba(var(--bs-body-color-rgb), 0.04);
   --fc-bg-event-color: var(--bs-success);
   --fc-highlight-color: rgba(var(--bs-primary-rgb), 0.15);
-  --fc-today-bg-color: var(--bs-warning-bg-subtle);
+  --fc-today-bg-color: rgba(var(--bs-warning-rgb), 0.15);
   --fc-now-indicator-color: var(--bs-danger);
-  --fc-list-event-hover-bg-color: var(--bs-tertiary-bg);
+  --fc-list-event-hover-bg-color: rgba(var(--bs-body-color-rgb), 0.05);
 
   color: var(--bs-body-color);
 

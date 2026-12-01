@@ -12,7 +12,7 @@
         <button type="button" class="btn btn-outline-danger me-auto" id="plugin-calendar-event-editor-delete" title="[[topic:delete]]" aria-label="[[topic:delete]]">
           <i class="fa fa-trash-o" aria-hidden="true"></i>
         </button>
-        <button type="button" class="btn btn-light" data-bs-dismiss="modal">[[modules:bootbox.cancel]]</button>
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">[[modules:bootbox.cancel]]</button>
         <button type="button" class="btn btn-primary" id="plugin-calendar-event-editor-submit">
           <i class="fa fa-save" aria-hidden="true"></i> [[global:save-changes]]
         </button>

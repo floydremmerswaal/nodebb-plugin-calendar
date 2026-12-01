@@ -15,7 +15,7 @@
     </div>
 
     <div class="plugin-calendar-event-responses-lists d-flex flex-column gap-1" data-loaded="false">
-      <button class="plugin-calendar-event-responses-toggle btn btn-sm btn-light align-self-start" data-type="yes" type="button" aria-expanded="false">
+      <button class="plugin-calendar-event-responses-toggle btn btn-sm btn-link text-reset text-decoration-none px-0 align-self-start" data-type="yes" type="button" aria-expanded="false">
         <i class="fa fa-fw fa-chevron-down" aria-hidden="true"></i>
         [[calendar:response_yes]]
         {{{ if !event.repeats }}}
@@ -24,7 +24,7 @@
       </button>
       <ul class="plugin-calendar-event-responses-list-yes list-unstyled d-flex flex-wrap align-items-center gap-1 m-0 d-none"></ul>
 
-      <button class="plugin-calendar-event-responses-toggle btn btn-sm btn-light align-self-start" data-type="maybe" type="button" aria-expanded="false">
+      <button class="plugin-calendar-event-responses-toggle btn btn-sm btn-link text-reset text-decoration-none px-0 align-self-start" data-type="maybe" type="button" aria-expanded="false">
         <i class="fa fa-fw fa-chevron-down" aria-hidden="true"></i>
         [[calendar:response_maybe]]
         {{{ if !event.repeats }}}
@@ -33,7 +33,7 @@
       </button>
       <ul class="plugin-calendar-event-responses-list-maybe list-unstyled d-flex flex-wrap align-items-center gap-1 m-0 d-none"></ul>
 
-      <button class="plugin-calendar-event-responses-toggle btn btn-sm btn-light align-self-start" data-type="no" type="button" aria-expanded="false">
+      <button class="plugin-calendar-event-responses-toggle btn btn-sm btn-link text-reset text-decoration-none px-0 align-self-start" data-type="no" type="button" aria-expanded="false">
         <i class="fa fa-fw fa-chevron-down" aria-hidden="true"></i>
         [[calendar:response_no]]
         {{{ if !event.repeats }}}

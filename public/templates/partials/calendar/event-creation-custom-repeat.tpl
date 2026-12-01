@@ -1,4 +1,4 @@
-<div class="card card-body bg-body-tertiary p-2 mt-2 d-none" id="plugin-calendar-event-editor-repetition-custom">
+<div class="card card-body p-2 mt-2 d-none" id="plugin-calendar-event-editor-repetition-custom">
   <div class="form-label" id="plugin-calendar-event-editor-repetition-custom-daysOfWeek-label">[[calendar:repeat_weekly]]</div>
   <div class="d-flex flex-wrap gap-1" role="group" aria-labelledby="plugin-calendar-event-editor-repetition-custom-daysOfWeek-label"
   id="plugin-calendar-event-editor-repetition-custom-daysOfWeek">
