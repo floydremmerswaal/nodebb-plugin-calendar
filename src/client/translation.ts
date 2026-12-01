@@ -72,16 +72,40 @@ export const translateCard = (card: HTMLElement): Promise<void> => {
   }
   card.dataset.translated = 'true';
 
+  // User-entered fields must not go through the translator: the server escapes
+  // `[[` as an entity, but innerHTML serialisation turns it back into a live token.
+  // Swap those nodes for placeholders while translating and put them back after.
+  let kept: HTMLElement[] = [];
+  const restoreKept = () => {
+    card.querySelectorAll<HTMLElement>('.plugin-calendar-keep').forEach((placeholder) => {
+      const original = kept[parseInt(placeholder.dataset.index || '', 10)];
+      if (original) {
+        placeholder.replaceWith(original);
+      }
+    });
+  };
   const promise = initialize()
-    .then(() => translate(card.innerHTML))
+    .then(() => {
+      kept = [...card.querySelectorAll<HTMLElement>('.plugin-calendar-user-content')];
+      kept.forEach((el, i) => {
+        const placeholder = document.createElement('span');
+        placeholder.className = 'plugin-calendar-keep';
+        placeholder.dataset.index = String(i);
+        el.replaceWith(placeholder);
+      });
+      return translate(card.innerHTML);
+    })
     .then((html) => {
       // eslint-disable-next-line no-param-reassign
       card.innerHTML = html;
+      restoreKept();
       card.querySelectorAll<HTMLElement>('.plugin-calendar-time-date-view[title]').forEach((el) => {
         el.setAttribute('title', (el.getAttribute('title') || '').replace(/<br\s*\/?>/g, ' | '));
       });
     })
     .catch((err) => {
+      // the card stays untranslated, but must not lose the user's fields
+      restoreKept();
       // eslint-disable-next-line no-console
       console.error('[calendar] failed to translate event', err);
     });
