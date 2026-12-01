@@ -124,6 +124,17 @@ const getResponseHistorySocket: SocketHandler<
 const getEventsByDateSocket: SocketHandler<
   "plugins.calendar.getEventsByDate"
 > = async ({ uid }, { startDate, endDate }) => {
+  // Repeating events are expanded per occurrence, so an unbounded range would let
+  // a client make the server generate millions of occurrences.
+  const MAX_RANGE = 1000 * 60 * 60 * 24 * 400; // a year view plus margin
+  if (
+    !Number.isFinite(startDate) ||
+    !Number.isFinite(endDate) ||
+    endDate < startDate ||
+    endDate - startDate > MAX_RANGE
+  ) {
+    throw Error("[[error:invalid-data]]");
+  }
   const events = await getEventsByDate(startDate, endDate);
   const filtered = await filterByPid(events, uid);
 

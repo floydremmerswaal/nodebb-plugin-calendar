@@ -91,7 +91,7 @@
   ],
   "settingsRoute": "/admin/plugins/calendar",
   "upgrades": [
-    "build/lib/upgrades/settings_to_meta.js",
-    "build/lib/upgrades/enable_date_in_title.js"
+    "build/lib/upgrades/calendar_settings_to_meta.js",
+    "build/lib/upgrades/calendar_enable_date_in_title.js"
   ]
 }

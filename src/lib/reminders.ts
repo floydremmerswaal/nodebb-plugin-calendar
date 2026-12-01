@@ -23,6 +23,11 @@ const nconf = (require.main as NodeJS.Module).require("nconf");
 const winston = (require.main as NodeJS.Module).require("winston");
 const translator = (require.main as NodeJS.Module).require("./src/translator");
 
+// User text as a translation argument: no nested tokens, and no commas (which would
+// split the argument).
+export const translationArg = (str: string): string =>
+  translator.escape(String(str || "")).replace(/,/g, "&#44;");
+
 const emailNotification = async ({
   uid,
   event,
@@ -60,7 +65,7 @@ const emailNotification = async ({
     await sendEmail("notif_plugin_calendar_event_reminder", uid, {
       pid: event.pid,
       // core prefixes the subject with [site title] itself
-      subject: `[[calendar:event_starting, ${message}, ${translator.escape(event.name)}]]`,
+      subject: `[[calendar:event_starting, ${message}, ${translationArg(event.name)}]]`,
       content: content.replace(/"\/\//g, '"https://'),
       site_title: meta.config.title || "NodeBB",
       username: userData.username,
@@ -112,7 +117,7 @@ const notify = async ({
   const postData = await getPostFields(event.pid, ["tid", "content", "title"]);
 
   const notif = await createNotif({
-    bodyShort: `[[calendar:event_starting, ${message}, ${event.name}]]`,
+    bodyShort: `[[calendar:event_starting, ${message}, ${translationArg(event.name)}]]`,
     bodyLong: postData.content,
     nid: `plugin-calendar:events:pid:${event.pid}:event_starting`,
     pid: event.pid,

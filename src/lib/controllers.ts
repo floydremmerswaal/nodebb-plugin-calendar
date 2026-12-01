@@ -131,9 +131,12 @@ const controllers = (router: Router, middleware: any): void => {
       const occurenceDate = new Date(event.day);
       const s = new Date(startDate);
 
-      s.setUTCFullYear(occurenceDate.getUTCFullYear());
-      s.setUTCDate(occurenceDate.getUTCDate());
-      s.setUTCMonth(occurenceDate.getUTCMonth());
+      // one call: setting the day before the month rolls over (31 Jan on a Feb base)
+      s.setUTCFullYear(
+        occurenceDate.getUTCFullYear(),
+        occurenceDate.getUTCMonth(),
+        occurenceDate.getUTCDate()
+      );
 
       event.startDate = s.valueOf();
       event.endDate = event.startDate + (endDate - startDate);

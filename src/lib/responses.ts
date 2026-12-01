@@ -1,5 +1,5 @@
 import { canRespond, canViewPost } from "./privileges";
-import { listKey } from "./event";
+import { listKey, eventExists } from "./event";
 
 const {
   setAdd,
@@ -9,6 +9,8 @@ const {
   isSetMember,
   setsCount,
   sortedSetAdd,
+  sortedSetCard,
+  sortedSetRemove,
   getSortedSetRevRange,
 } = (require.main as NodeJS.Module).require("./src/database");
 const { getUsersFields } = (require.main as NodeJS.Module).require("./src/user");
@@ -20,10 +22,47 @@ export type ResponsesCount = {
   [R in Response]: number;
 };
 
-// Log of response changes per event, newest last (score = timestamp). Each member is
-// a JSON string; the timestamp inside keeps members unique.
-const historyKey = (pid: number) => `${listKey}:pid:${pid}:responses:history`;
-const HISTORY_LIMIT = 500;
+// Log of response changes per event (and per occurrence of a repeating event),
+// score = timestamp. Each member is a JSON string; the timestamp inside keeps members
+// unique. Only the newest HISTORY_KEEP entries are kept.
+const historyKey = (pid: number, day?: string) =>
+  day
+    ? `${listKey}:pid:${pid}:responses:day:${day}:history`
+    : `${listKey}:pid:${pid}:responses:history`;
+const HISTORY_KEEP = 500;
+
+const dayPattern = /^\d{4}-\d{2}-\d{2}$/;
+const checkDay = (day?: string) => {
+  if (day && !dayPattern.test(day)) {
+    throw Error("[[error:invalid-data]]");
+  }
+};
+
+// Serialise submissions per user and event, so "previous" in the history is read
+// after the previous submission has been written (double clicks).
+const pending = new Map<string, Promise<unknown>>();
+const serialised = <T>(key: string, task: () => Promise<T>): Promise<T> => {
+  const run = (pending.get(key) || Promise.resolve())
+    .catch(() => undefined)
+    .then(task);
+  pending.set(key, run);
+  const cleanup = () => {
+    if (pending.get(key) === run) {
+      pending.delete(key);
+    }
+  };
+  run.then(cleanup, cleanup);
+  return run;
+};
+
+const trimHistory = async (key: string) => {
+  if ((await sortedSetCard(key)) > HISTORY_KEEP) {
+    const old: string[] = await getSortedSetRevRange(key, HISTORY_KEEP, -1);
+    if (old.length) {
+      await sortedSetRemove(key, old);
+    }
+  }
+};
 
 export interface ResponseHistoryEntry {
   uid: number;
@@ -67,10 +106,28 @@ const submitResponse = async ({
   if (!values.includes(value)) {
     throw Error("[[error:invalid-data]]");
   }
+  checkDay(day);
   if (!uid || !(await canRespond(pid, uid))) {
     throw Error("[[error:no-privileges]]");
   }
+  if (!(await eventExists(pid))) {
+    throw Error("[[error:invalid-data]]");
+  }
 
+  await serialised(`${pid}:${uid}`, () => storeResponse({ pid, uid, value, day }));
+};
+
+const storeResponse = async ({
+  pid,
+  uid,
+  value,
+  day,
+}: {
+  pid: number;
+  uid: number;
+  value: Response;
+  day?: string;
+}): Promise<void> => {
   const previous = await currentResponse(pid, uid, day);
 
   let toAddKey;
@@ -102,7 +159,13 @@ const submitResponse = async ({
       day: day || null,
       timestamp,
     };
-    await sortedSetAdd(historyKey(pid), timestamp, JSON.stringify(entry));
+    const key = historyKey(pid, day);
+    await Promise.all([
+      sortedSetAdd(key, timestamp, JSON.stringify(entry)),
+      // listed so removeAll() deletes per-day history keys too
+      day ? setAdd(`${listKey}:pid:${pid}:responses:lists`, key) : null,
+    ]);
+    await trimHistory(key);
   }
 };
 
@@ -190,14 +253,15 @@ const getHistory = async ({
   uid?: number;
   day?: string;
 }): Promise<ResponseHistoryItem[]> => {
+  checkDay(day);
   if (!(await canViewPost(pid, uid))) {
     throw Error("[[error:no-privileges]]");
   }
 
   const raw: string[] = await getSortedSetRevRange(
-    historyKey(pid),
+    historyKey(pid, day),
     0,
-    HISTORY_LIMIT - 1
+    HISTORY_KEEP - 1
   );
   const entries = raw
     .map((member) => {

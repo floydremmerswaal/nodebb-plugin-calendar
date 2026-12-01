@@ -4,7 +4,7 @@ import { parse, inPost } from "./parse";
 import { canPostEvent, canPostMandatoryEvent } from "./privileges";
 import { deleteEvent, saveEvent, eventExists, getEvent, Event } from "./event";
 import validateEvent from "./validateEvent";
-import { notify } from "./reminders";
+import { notify, translationArg } from "./reminders";
 import { getSetting } from "./settings";
 import { filter__post_save } from "./hooks";
 
@@ -33,7 +33,7 @@ const postSave: filter__post_save = async (data) => {
       const existingEvent = await getEvent(pid);
       await notify({
         event: existingEvent,
-        message: `[[calendar:event_deleted, ${existingEvent.name}]]`,
+        message: `[[calendar:event_deleted, ${translationArg(existingEvent.name)}]]`,
       });
 
       await deleteEvent({ post: { pid } });

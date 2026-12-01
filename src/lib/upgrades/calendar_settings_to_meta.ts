@@ -28,6 +28,16 @@ module.exports = {
     if (merged.calendarViews) {
       merged.calendarViews = mapViews(merged.calendarViews);
     }
+    // 2.x stored checkboxes as true/'true'; the ACP's settings module only ticks a
+    // checkbox for 'on', and its first save would write 'off'.
+    ["mainPostOnly", "respondIfCanReply", "dateInTitle"].forEach((key) => {
+      const value: unknown = merged[key];
+      if (value === true || value === "true") {
+        merged[key] = "on";
+      } else if (value === false || value === "false") {
+        merged[key] = "off";
+      }
+    });
     if (Object.keys(merged).length) {
       await meta.settings.set("calendar", merged);
     }
