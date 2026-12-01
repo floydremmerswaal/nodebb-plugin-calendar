@@ -16,11 +16,12 @@ export const makeEventTemplate = (render: Render) => async function eventTemplat
   canRespond?: boolean,
 }): Promise<string> {
   const response = (uid && event.responses && event.responses[uid]) ? event.responses[uid] : 'no';
+  const hasResponse = !!(uid && event.responses && event.responses[uid]);
   const active = {
     no: '',
     maybe: '',
     yes: '',
-    [response]: 'active',
+    ...(hasResponse ? { [response]: 'active' } : {}),
   };
 
   const units: ('day' | 'week' | 'month' | 'year')[] = ['day', 'week', 'month', 'year'];
@@ -39,5 +40,6 @@ export const makeEventTemplate = (render: Render) => async function eventTemplat
     repeatsEndDateFinite,
     reminders,
     canRespond,
+    responseTypes: ['yes', 'maybe', 'no'],
   });
 };

@@ -58,5 +58,8 @@
   "response_history_empty": "No changes yet",
   "sort_label": "Sort responses",
   "sort_alpha": "A–Z",
-  "sort_time": "Time"
+  "sort_time": "Time",
+  "your_response": "Your response",
+  "who": "Who",
+  "nobody": "Nobody yet"
 }

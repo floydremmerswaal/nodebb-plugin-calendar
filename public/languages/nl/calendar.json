@@ -58,5 +58,8 @@
   "response_history_empty": "Nog geen wijzigingen",
   "sort_label": "Aanmeldingen sorteren",
   "sort_alpha": "A–Z",
-  "sort_time": "Tijd"
+  "sort_time": "Tijd",
+  "your_response": "Jouw antwoord",
+  "who": "Wie",
+  "nobody": "Nog niemand"
 }

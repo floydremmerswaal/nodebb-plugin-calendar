@@ -86,6 +86,13 @@ const formatWhen = (timestamp: number): string => {
   }
 };
 
+// Display names arrive HTML-escaped (they are rendered as HTML elsewhere); decode for textContent.
+const decodeEntities = (html: string): string => {
+  const el = document.createElement('textarea');
+  el.innerHTML = html;
+  return el.value;
+};
+
 type SortMode = 'alpha' | 'time';
 type CalendarConfig = { responsesDisplay?: string, responsesSort?: string };
 const calendarConfig = (): CalendarConfig => (config as { calendar?: CalendarConfig }).calendar || {};
@@ -176,7 +183,7 @@ const onHistoryToggleClick = async (toggle: HTMLElement) => {
   toggle.setAttribute('aria-expanded', String(show));
 };
 
-const setActiveButton = (container: HTMLElement, value: Response) => {
+const setActiveButton = (container: HTMLElement, value: Response | null) => {
   container.querySelectorAll<HTMLButtonElement>('.plugin-calendar-event-responses-user [data-value]').forEach((btn) => {
     const active = btn.dataset.value === value;
     btn.classList.toggle('active', active);
@@ -196,6 +203,12 @@ const collapseLists = (container: HTMLElement) => {
   });
   lists.querySelectorAll<HTMLElement>('.plugin-calendar-event-responses-toggle').forEach((btn) => {
     btn.setAttribute('aria-expanded', 'false');
+  });
+  lists.querySelectorAll<HTMLElement>('[data-preview]').forEach((el) => {
+    el.textContent = '…';
+  });
+  container.querySelectorAll<HTMLElement>('[data-count]').forEach((el) => {
+    el.textContent = '';
   });
 };
 
@@ -220,12 +233,14 @@ const loadLists = async (container: HTMLElement): Promise<boolean> => {
   const sort = getSortMode();
   const compare = sort === 'time' ? byTime : byName;
 
-  const html = await Promise.all(responseValues.map(responseType => render(
+  const sorted = responseValues.map(type => [...responses[type]].sort(compare));
+  const nobody = await translate('[[calendar:nobody]]');
+  const html = await Promise.all(responseValues.map((responseType, i) => render(
     'partials/calendar/event/response-list',
     {
       responseType,
       names,
-      users: [...responses[responseType]].sort(compare).map(user => ({
+      users: sorted[i].map(user => ({
         ...user,
         respondedAtText: user.respondedAt ? formatWhen(user.respondedAt) : '',
       })),
@@ -247,9 +262,14 @@ const loadLists = async (container: HTMLElement): Promise<boolean> => {
     if (ul) {
       ul.innerHTML = html[i];
     }
-    const count = lists.querySelector<HTMLElement>(`.plugin-calendar-event-responses-list-${type}-count`);
-    if (count) {
+    container.querySelectorAll<HTMLElement>(`[data-count="${type}"]`).forEach((count) => {
       count.textContent = String(responses[type].length);
+    });
+    const preview = lists.querySelector<HTMLElement>(`[data-preview="${type}"]`);
+    if (preview) {
+      preview.textContent = sorted[i].length ?
+        sorted[i].map(user => decodeEntities(user.displayname || '')).join(', ') :
+        nobody;
     }
   });
   lists.dataset.loaded = 'true';
@@ -279,6 +299,9 @@ const setupResponses = async (container: HTMLElement): Promise<void> => {
 
   setupDayInput(container);
 
+  // counts and the one-line name previews are shown without a click
+  loadLists(container).catch(reportError);
+
   const buttons = container.querySelector<HTMLElement>('.plugin-calendar-event-responses-user');
   if (!buttons || !app.user.uid) {
     return;
@@ -291,7 +314,9 @@ const setupResponses = async (container: HTMLElement): Promise<void> => {
       return; // another day was picked meanwhile
     }
     buttons.style.display = '';
-    setActiveButton(container, value || 'no');
+    container.classList.add('plugin-calendar-can-respond');
+    // no response yet: no button active (the counts would not match otherwise)
+    setActiveButton(container, value);
   } catch (err) {
     if ((err as Error)?.message !== '[[error:no-privileges]]') {
       reportError(err as Error);
@@ -315,17 +340,20 @@ const onResponseClick = (button: HTMLElement) => {
     }
     alerts.success();
     setActiveButton(container, value);
-    const lists = container.querySelector<HTMLElement>('.plugin-calendar-event-responses-lists');
-    if (lists && lists.dataset.loaded === 'true') {
-      loadLists(container).catch(reportError);
-    }
+    loadLists(container).catch(reportError);
     if (historyList(container)?.dataset.loaded === 'true') {
       loadHistory(container).catch(reportError);
     }
   });
 };
 
+// Same breakpoint as event.scss: wider screens always show the full lists.
+const listsAlwaysOpen = () => window.matchMedia('(min-width: 768px)').matches;
+
 const onToggleClick = async (toggle: HTMLElement) => {
+  if (listsAlwaysOpen()) {
+    return;
+  }
   const container = toggle.closest<HTMLElement>('.plugin-calendar-event-responses');
   const lists = container?.querySelector<HTMLElement>('.plugin-calendar-event-responses-lists');
   const type = toggle.dataset.type;
