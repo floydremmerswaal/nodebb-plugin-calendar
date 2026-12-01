@@ -58,6 +58,9 @@ export async function refreshTopicTitle(data?: { topic?: { tid?: number, isMainP
       return;
     }
     (ajaxify.data as { title?: string }).title = title;
+    if (topic.title && document.title.includes(topic.title)) {
+      document.title = document.title.replace(topic.title, title);
+    }
     document.querySelectorAll<HTMLElement>('[component="topic/title"], [component="breadcrumb/current"] span, [component="navbar/title"] span')
       .forEach((el) => {
         // eslint-disable-next-line no-param-reassign
